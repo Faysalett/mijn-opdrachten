@@ -110,7 +110,7 @@ header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:n
   <div class="row"><label id="rOgL" hidden>Opdrachtgever<select id="rOg"></select></label><label id="rSw" hidden>Opmaak<select id="rS"><option value="k">Per klant</option><option value="r">Per rit</option></select></label><label>Maand<input type="month" id="rM"></label><label>Periode<select id="rP"><option value="1">1 t.e.m. 15</option><option value="2">16 t.e.m. einde maand</option><option value="m">Hele maand</option><option value="v">Zelf kiezen</option><option value="a">Alles</option></select></label></div>
   <div class="row" id="rVrij" hidden><label>Van<input type="date" id="rVan"></label><label>Tot en met<input type="date" id="rTot"></label></div>
   <div class="row"><label>Specifieke opdracht (optioneel)<input id="rQ" type="search" placeholder="Bv. klantnaam, gemeente of laadpaal"></label></div>
-  <div class="row"><button class="p" id="pdf">PDF maken</button><button id="csv">CSV voor Excel</button></div>
+  <div class="row"><button class="p" id="pdf">PDF maken</button></div>
   <p class="hint" id="rNo" hidden></p>
   <div id="blad"></div>
 </section>
@@ -429,8 +429,6 @@ function rData(){const v=$('rP').value,[y,m]=($('rM').value||`${per.y}-${p2(per.
   const X=D.flatMap(d=>d.x),cat=cats(X);
   const open=$('rOg').value?kies(a,b,'?','').flatMap(d=>d.x).length:0;
   return{D,a,b,sub:a&&b?perTekst(a,b):'',cat,uren:uur(som(X,'tijd')),km:som(X,'km').toLocaleString('nl-BE')+' km',open}}
-const KOP=['Van','Naar','Doel','Reistijd','Km','Duur op bestemming'];
-const cel=x=>[x.vanT,x.naarT,(x.r.klant&&x.naarT!==x.r.klant?x.r.klant+': ':'')+x.doel,uur(x.reis),String(x.km),x.stil?'—':x.stop!=null?uur(x.stop):''];
 /* Werkoverzicht per klant, enkel voor Mr Solar */
 const perKlant=()=>kort($('rOg').value).includes('mrsolar')&&$('rS').value==='k';
 const TAR=[['uur','Per uur (werk en reistijd)'],['km','Per kilometer'],['PV','Aansluiting PV'],['Batterij','Aansluiting batterij'],['E-Meter','Aansluiting E-Meter/EMS'],['Laadpaal','Aansluiting laadpaal'],['Monitoring','Monitoring'],['Vervanging','Vervanging'],['Enkel omv','Enkel omvormer, per stuk']];
@@ -507,7 +505,7 @@ async function pdfRit(R){await script('jspdf/2.5.1/jspdf.umd.min.js');await lett
   if(M.length){kaart(mh-3.75);balk(17.25,'#3c4653');t('Extra materialen',37.6,y+11.8,9,1,'#ffffff');M.forEach((o,q)=>{const x=38.25+176.7*Math.floor(q/mr),yy=y+30.2+11.3*(q%mr),a=o.a+'×';t(a,x,yy,8.3,1);t(breek(o.n,150,8.3)[0],x+breed(a,8.3,1)+5,yy,8.3)})}
   return doc.output('blob')}
 const letters=async()=>{if(!window.DEJAVU)await new Promise((ok,nee)=>{const e=document.createElement('script');e.src='lettertype.js';e.onload=ok;e.onerror=()=>nee(new Error('lettertype'));document.head.append(e)})};
-function rapport(){$('rSw').hidden=!kort($('rOg').value).includes('mrsolar');$('rVrij').hidden=$('rP').value!=='v';$('rM').parentElement.hidden=/[va]/.test($('rP').value);const R=rData();$('pdf').disabled=$('csv').disabled=!R.D.length;
+function rapport(){$('rSw').hidden=!kort($('rOg').value).includes('mrsolar');$('rVrij').hidden=$('rP').value!=='v';$('rM').parentElement.hidden=/[va]/.test($('rP').value);const R=rData();$('pdf').disabled=!R.D.length;
   $('rNo').hidden=!R.open;$('rNo').textContent=`Let op: ${R.open} ${R.open===1?'rit':'ritten'} in deze periode ${R.open===1?'heeft':'hebben'} nog geen opdrachtgever en ${R.open===1?'staat':'staan'} niet in dit rapport.`;
   const leeg=R.D.flatMap(d=>d.x).filter(mist).length;if(leeg){$('rNo').hidden=false;$('rNo').textContent=(R.open?$('rNo').textContent+' ':'')+`Nog aan te vullen in dit rapport: ${leeg} ${leeg===1?'opdracht':'opdrachten'} zonder klantnaam of omschrijving.`}
   $('blad').innerHTML=!R.D.length?'<p>Geen opdrachten voor deze keuze. Kies een andere periode of opdrachtgever.</p>':(perKlant()?bladKlant():bladRit(R))}
@@ -515,8 +513,6 @@ const naam=(R,ext)=>`Werkoverzicht ${$('rOg').value}${perKlant()&&ext==='pdf'?' 
 async function volUit(){if(document.fullscreenElement){volZelf=true;try{await document.exitFullscreen()}catch{volZelf=false}}}
 async function bewaar(filename,data){await volUit();const d=await window.claude?.use?.('downloads');if(!d)return meld('Downloaden lukt hier niet. Open de app in je browser.');try{await d.save({filename,data});meld('Bewaard in Downloads, map Mijn opdrachten.')}catch(e){if(e?.code!=='declined')meld('Bewaren lukte niet: '+(e?.message||''))}}
 $('pdf').onclick=async()=>{const R=rData();$('pdf').disabled=true;meld('PDF wordt gemaakt…',true);try{await bewaar(naam(R,'pdf'),await(perKlant()?pdfKlant:pdfRit)(R))}catch(e){meld('PDF maken lukte niet. Controleer je verbinding en probeer opnieuw.')}$('pdf').disabled=false};
-$('csv').onclick=()=>{const R=rData(),q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s)&&s!=='—')s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
-  bewaar(naam(R,'csv'),'\ufeff'+[['Datum','Opdrachtgever','Klant',...KOP.slice(0,3),'Reistijd (min)','Km','Ter plaatse (min)','Geteld (min)'].map(q).join(';'),...R.D.flatMap(d=>d.x.map(x=>[d.datum,x.og,x.r.klant,x.vanT,x.naarT,x.doel,x.reis,x.km,x.stop??'',x.tijd].map(q).join(';')))].join('\r\n'))};
 for(const i of['rS','rOg','rM','rP','rVan','rTot','rQ'])$(i).addEventListener('input',rapport);
 
 /* inladen */
@@ -798,7 +794,7 @@ let volNu=volWil;const volIn=()=>document.documentElement.requestFullscreen({nav
 $('volBlok').hidden=$('btnVol').hidden=!volKan;$('volAan').checked=volWil;
 $('volAan').onchange=()=>{volWil=volNu=$('volAan').checked;try{localStorage.vol=volWil?'aan':'uit'}catch{}if(!volWil)volUit();else if(volKan&&!document.fullscreenElement)volIn()};$('volBlok').addEventListener('input',e=>e.stopPropagation());
 $('btnVol').onclick=()=>{if(document.fullscreenElement){volNu=false;volUit()}else{volNu=true;volIn()}};
-document.addEventListener('click',e=>{if(volKan&&volNu&&e.isTrusted&&!document.fullscreenElement&&!e.target.closest('#btnVol,#volBlok,#koppel,#btnSync,#pdf,#csv,#btnIn,[data-in],a'))volIn()});
+document.addEventListener('click',e=>{if(volKan&&volNu&&e.isTrusted&&!document.fullscreenElement&&!e.target.closest('#btnVol,#volBlok,#koppel,#btnSync,#pdf,#btnIn,[data-in],a'))volIn()});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!volZelf)volNu=false;volZelf=false});
 
 /* start */
