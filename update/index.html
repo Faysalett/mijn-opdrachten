@@ -424,10 +424,11 @@ const TAR=[['uur','Per uur (werk en reistijd)'],['km','Per kilometer'],['PV','Aa
 const duur=m=>m<60?m+' min':uur(m),euro=c=>'€ '+(c/100).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2}),dagVol=d=>{const t=dagNaam(d);return t[0].toUpperCase()+t.slice(1)+' '+d.slice(0,4)};
 function klantRegel(x,G){const c={...x.c},stuk=x.ins&&x.stil;if(c.EMS){c['E-Meter']=(c['E-Meter']||0)+c.EMS;delete c.EMS}
   return{x,naam:x.r.klant||x.naarT||'Onbekend',plaats:gemeente(x,G),doel:x.doel,groen:x.ins,stuk,werk:x.tijd-x.reis,extra:stuk?lees(x.r.doel||'').extra:0,c,reis:0,km:0}}
+const ROND='2026-12-30';
 function klantRapport(){const R=rData(),G=gemeentes(),T=inst.tarieven,q=$('rQ').value.trim(),tot={c:{},tijd:0,km:0,cent:0};
   const D=kies(R.a,R.b,$('rOg').value,'').map(d=>{const nut=d.x.filter(x=>!x.thuis&&!(x.mag&&x.tijd===x.reis)),L=(nut.length?nut:d.x.slice(0,1)).map(x=>klantRegel(x,G)),K=L.some(l=>!l.x.mag)?L.filter(l=>!l.x.mag):L;
-    // reistijd en kilometers van de dag gelijk verdeeld over de klanten, rest bij de eersten
-    for(const k of['reis','km']){const t=som(d.x,k),b=Math.floor(t/K.length);K.forEach((l,i)=>l[k]=b+(i<t-b*K.length?1:0))}
+    // reistijd en kilometers van de dag gelijk verdeeld over de klanten; vanaf ROND bij elke klant hetzelfde, afgerond op 5. Oudere dagen blijven zoals ze gefactureerd zijn: rest bij de eersten
+    for(const k of['reis','km']){const t=som(d.x,k),b=Math.floor(t/K.length);if(d.datum>=ROND)K.forEach(l=>l[k]=5*Math.round(t/K.length/5));else K.forEach((l,i)=>l[k]=b+(i<t-b*K.length?1:0))}
     L.forEach(l=>l.cent=T?Math.round(((l.werk+l.reis)/60*(T.uur||0)+l.km*(T.km||0)+Object.entries(l.c).reduce((s,[k,n])=>s+n*(T[k]||0),0))*100+1e-6):0);
     const Z=L.filter(l=>past(l.x,q));return{datum:d.datum,rij:Z,tijd:som(Z,'werk')+som(Z,'reis'),reis:som(Z,'reis'),km:som(Z,'km')}}).filter(d=>d.rij.length);
   for(const d of D){tot.tijd+=d.tijd;tot.km+=d.km;for(const l of d.rij){tot.cent+=l.cent;for(const k in l.c)tot.c[k]=(tot.c[k]||0)+l.c[k]}}
@@ -451,7 +452,7 @@ async function pdfKlant(){const R=klantRapport();await script('jspdf/2.5.1/jspdf
     y+=14.25;vak('#fafafb',L,y,W,y+11.25);vak('#e4e7ec',L,y+10.5,W,y+11.25);doc.setCharSpace(.25);['KLANT','DOEL','WERKUREN','REISTIJD (Ø)'].forEach((k,i)=>t(k,X[i],y+7.7,6.2,1,'#5b6470'));if(R.geld){doc.setFont('D','bold').setFontSize(6.2);t('BEDRAG',X[4]-doc.getTextWidth('BEDRAG')-1.5,y+7.7,6.2,1,'#5b6470')}doc.setCharSpace(0);y+=11.25;
     for(const{l,n,o,h}of rij){vak(l.groen?'#e8f7ee':'#fff1d5',L,y,W,y+h);vak('#ecf0f2',L,y+h-.6,W,y+h);n.forEach((s,i)=>t(s,X[0],y+7.7+9.2*i,7.8,1));if(l.plaats)t(l.plaats,X[0],y+7.4+9.2*n.length-.2,6.9,0,GR);o.forEach((q,i)=>{const yy=y+7.5+8.25*i;if(q.str)t('–',X[1],yy,7.6);t(q.s,X[1]+(q.dx||0),yy,7.6,q.vet)});
       t(l.stuk||!l.werk?'—':duur(l.werk),X[2],y+7.5,7.6);if(l.extra)t(`+${duur(l.extra)} extra`,X[2],y+15.6,7.2,0,'#8a5a00');
-      t(l.reis?duur(l.reis):'—',X[3],y+7.5,7.6,1);if(l.reis)t(`(${l.km} km)`,X[3],y+15.9,6.9,0,GR);if(R.geld)t(euro(l.cent),X[4],y+7.5,7.8,1,INK,'right');y+=h}
+      t(l.reis?duur(l.reis):'—',X[3],y+7.5,7.6,1);if(l.reis||l.km)t(`(${l.km} km)`,X[3],y+15.9,6.9,0,GR);if(R.geld)t(euro(l.cent),X[4],y+7.5,7.8,1,INK,'right');y+=h}
     y+=3}
   if(y+(R.geld?81:57)>822)nieuw();balk(17.25);t('Totalen',38.2,y+12,9.5,1,'#ffffff');y+=17.25;vak('#ffffff',L,y,W,y+39.7);
   const N=R.cat.length,breed=N>2?74:(W-L)/N,smal=N>2?(W-L-2*breed+16)/(N-2):breed;let x=L;R.cat.forEach(([k,v],i)=>{const w=N>2?(i<N-2?smal:i===N-2?breed-16:breed):breed;k.split(' ').length>1&&k!=='Enkel omv'?k.split(' ').forEach((s,j)=>t(s,x+w/2,y+9.6+7.4*j,6.7,1,'#5b6470','center')):t(k,x+w/2,y+9.6,6.7,1,'#5b6470','center');t(v,x+w/2,y+32,12,1,INK,'center');x+=w;if(i<N-1)vak('#ecf0f2',x-.4,y,x+.4,y+39.7)});y+=39.7;
