@@ -241,7 +241,7 @@ const knip=(t,komma)=>{const u=[];let n=0,b='';
     if(!n&&na&&((/[-–]/.test(c)&&!/toolbox\s*$/i.test(b))||(c===','&&komma&&!u.length)||(c==='+'&&voor&&!/^\s*extra mat|\(\+/i.test(b)))){u.push(b);b=''}else b+=c}
   return[...u,b].map(d=>d.trim())};
 const haakjes=(d,re,vol)=>{const los=[];for(let q;(q=d.match(re))&&(q[1].trim()||!vol);d=q[1].trim())los.unshift(q[2].trim());return[d,...los].filter(Boolean)};
-const ontleed=x=>{const t=x.doel.trim();if(!t||x.thuis)return null;
+const ontleed=x=>{const t=x.doel.trim();if(!t)return null;
   let kop,D,m=x.ins&&t.match(/^(installatie|vervanging|enkel omv(?:ormer)?)\b[\s:]*(.+)$/is);
   if(!m)m=t.match(/^(dnv|laden\s*(?:en|[-–/+&])\s*los+en|los+en\s*(?:en|[-–/+&])\s*laden)\b[\s:]*(?:[-–+,]\s*)?(.*)$/is);
   if(m){kop=[m[1]];D=m[2]?knip(m[2]):[]}else{D=knip(t.replace(/\s*->\s*/g,' - '),true);kop=haakjes(D.shift(),/^(.*?)\s*\(([^()]*)\)$/s,true)}
