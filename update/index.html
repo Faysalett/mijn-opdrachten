@@ -86,7 +86,7 @@ header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:n
 .sum,#ovz:not([hidden])+.sum{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 28px;margin-top:6px}.sum div{display:flex;align-items:baseline;gap:6px}.sum b{font-size:22px}.sum span{font-size:14px}
 #bars{height:104px;margin-top:22px}
 @media(min-width:760px){#ovz .lang{display:inline}#ovz .kort{display:none}#ovz{justify-content:center;gap:30px;margin-inline:0}header .sum span{font-size:15px}header .sum b{font-size:27px}}
-@media(min-width:1240px){body .w{max-width:none;padding-inline:40px}body #v-inst{max-width:1240px}body #blad{max-width:1100px}}@media(min-width:1500px){body #lijst{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:2100px){body #lijst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1240px){body .w{max-width:none;padding-inline:40px}body #v-inst{max-width:1240px}}@media(min-width:1500px){body #lijst{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:2100px){body #lijst{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <main class="w">
 <section id="v-lijst">
@@ -96,15 +96,6 @@ header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:n
 </section>
 
 <style>
-#blad{background:#fff;color:#17160f;color-scheme:light;border:1px solid var(--line);border-radius:6px;padding:16px;margin-top:18px}
-#blad h2{font-size:26px}#blad .k{display:flex;justify-content:space-between;gap:8px;background:#17160f;color:#fff;padding:5px 8px;font-weight:700;margin-top:14px;font-size:14px}
-#blad table{width:100%;border-collapse:collapse;font-size:13px}#blad th{text-align:left;font-weight:600;color:#66624f}#blad th,#blad td{padding:4px 5px;border-bottom:1px solid #e4e0d0;vertical-align:top}
-#blad tr.in td{background:#e8f7ee}#blad tr.dnv td{background:#fff1d5}#blad .leg{display:flex;gap:18px;font-size:14px;margin-top:6px}#blad .leg span::before{content:'';display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;background:#fff0b3}#blad .leg .in::before{background:#d5f0cf}
-#blad .n{text-align:right;white-space:nowrap}#blad td.gr{background:#d5f0cf}
-#blad .tot{border-top:3px solid #17160f;margin-top:18px;padding-top:8px;display:flex;flex-wrap:wrap;gap:4px 22px}
-#blad .rt td.am{background:#fff7e8}#blad .rt tr td{background:none}#blad .rt tr td.am{background:#fff7e8}#blad .rt tr.in td.gr{background:#eaf8ee}#blad .rt{table-layout:fixed}#blad .rt td{overflow-wrap:anywhere}#blad .rt th:nth-child(1){width:20%}#blad .rt th:nth-child(2){width:12%}#blad .rt th:nth-child(3){width:20%}#blad .rt th:nth-child(5){width:12%}
-#blad small{display:block;font-size:12px;color:#6b7480}#blad .kl4{table-layout:fixed}#blad .kl4 th:nth-child(1){width:28%}#blad .kl4 th:nth-child(n+3){width:14%}#blad .kl4 td{overflow-wrap:anywhere}#blad .kl4 td.n{white-space:nowrap;overflow-wrap:normal}#blad .eind{display:flex;justify-content:space-between;font-size:22px;font-weight:800;border-top:1px solid #e4e0d0;margin-top:10px;padding-top:8px}
-@media(max-width:560px){#blad .kl4 th{font-size:12px;white-space:normal;vertical-align:bottom}#blad .rt{font-size:12px}#blad .rt th,#blad .rt td{padding:4px 3px}#blad .rt th:nth-child(2){width:18%}#blad .rt th:nth-child(3){width:30%}#blad .rt th:nth-child(5){width:17%}#blad .kl4{font-size:12px}#blad .kl4 th,#blad .kl4 td{padding:4px 3px}#blad .kl4 th:nth-child(1){width:27%}#blad .kl4 th:nth-child(3){width:14%}#blad .kl4 th:nth-child(4){width:16%}#blad .kl4 th:nth-child(5){width:18%}#blad .van{display:none}#blad{padding:12px 10px}}
 </style>
 <section id="v-rapport" hidden class="g">
   <div class="row"><label id="rOgL" hidden>Opdrachtgever<select id="rOg"></select></label><label id="rSw" hidden>Opmaak<select id="rS"><option value="k">Per klant</option><option value="r">Per rit</option></select></label><label>Maand<input type="month" id="rM"></label><label>Periode<select id="rP"><option value="1">1 t.e.m. 15</option><option value="2">16 t.e.m. einde maand</option><option value="m">Hele maand</option><option value="v">Zelf kiezen</option><option value="a">Alles</option></select></label></div>
@@ -112,7 +103,7 @@ header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:n
   <div class="row"><label>Specifieke opdracht (optioneel)<input id="rQ" type="search" placeholder="Bv. klantnaam, gemeente of laadpaal"></label></div>
   <div class="row"><button class="p" id="pdf">PDF maken</button></div>
   <p class="hint" id="rNo" hidden></p>
-  <div id="blad"></div>
+  <p id="rTel" role="status"></p>
 </section>
 
 <section id="v-inst" hidden class="g">
@@ -174,12 +165,10 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 @media(min-width:760px){ /* tablet */
   .w{max-width:1240px;padding-inline:28px}h1{font-size:40px}.sum b{font-size:42px}.sum span{font-size:16px}#bars{gap:6px}#soort{max-width:560px}
   #lijst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}#lijst>:not(.day){grid-column:1/-1}
-  #ogs{grid-template-columns:repeat(2,minmax(0,1fr))}#blad{padding:28px;margin-top:0}#blad table{font-size:15px}#blad .k{font-size:16px}
+  #ogs{grid-template-columns:repeat(2,minmax(0,1fr))}
   nav button{min-height:56px;font-size:18px}
 }
-@media(min-width:1000px){
-  #v-rapport{grid-template-columns:320px minmax(0,1fr);column-gap:28px;grid-template-rows:repeat(5,auto) 1fr;align-items:start}#v-rapport>*{grid-column:1}#v-rapport>#blad{grid-column:2;grid-row:1/7}#v-rapport .row>label{flex-basis:100%}
-}
+#v-rapport{max-width:720px}
 </style>
 <dialog id="dIn"><div class="g">
   <h2>Export inladen</h2><p id="inInfo"></p>
@@ -445,7 +434,6 @@ function klantRapport(){const R=rData(),G=gemeentes(),T=inst.tarieven,q=$('rQ').
   const cat=[['PV','Aansluiting PV'],['Batterij','Aansluiting Batterij'],['E-Meter','Aansluiting E-Meter'],['Vervanging','Vervanging'],['Enkel omv','Enkel omv'],['Laadpaal','Aansluiting Laadpaal'],['Monitoring','Monitoring']].filter(([k])=>tot.c[k]).map(([k,n])=>[n,tot.c[k].toLocaleString('nl-BE')]);
   return{...R,D,cat:[...cat,['Werkuren',uur(tot.tijd)],['Kilometers',tot.km+' km']],cent:tot.cent,geld:!!T}}
 const LEG=['DNV/Bespreking/Afwerking','Installatie/Vervanging'];
-function bladKlant(){const R=klantRapport();return`<h2>Werkoverzicht</h2><p>${R.sub}</p><p class="leg"><span>${LEG[0]}</span><span class="in">${LEG[1]}</span></p>`+R.D.map(d=>`<div class="k"><span>${dagVol(d.datum)}</span><span>Dagtotalen: ${uur(d.tijd)} uren, reistijd: ${uur(d.reis)}, afstand: ${d.km} km</span></div><table class="kl4"><tr><th>Klant</th><th>Doel</th><th>Werk<wbr>uren</th><th>Reistijd (Ø)</th>${R.geld?'<th class="n">Bedrag</th>':''}</tr>${d.rij.map(l=>`<tr class="${l.groen?'in':'dnv'}"><td><b>${esc(l.naam)}</b><small>${esc(l.plaats)}</small></td><td>${onderEen(l.x)}</td><td>${l.stuk||!l.werk?'—':duur(l.werk)}${l.extra?`<small>+${duur(l.extra)} extra</small>`:''}</td><td>${l.reis?`<b>${duur(l.reis)}</b><small>(${l.km} km)</small>`:'—'}</td>${R.geld?`<td class="n"><b>${euro(l.cent)}</b></td>`:''}</tr>`).join('')}</table>`).join('')+`<div class="tot">${R.cat.map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join('')}</div>${R.geld?`<div class="eind"><span>Totaal</span><span>${euro(R.cent)}</span></div>`:'<p>Vul je tarieven in bij Geavanceerde instellingen om bedragen te zien.</p>'}`}
 async function pdfKlant(){const R=klantRapport();await script('jspdf/2.5.1/jspdf.umd.min.js');
   await letters();
   const doc=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});for(const[k,v]of[['normal','n'],['bold','b']]){doc.addFileToVFS(v+'.ttf',DEJAVU[v]);doc.addFont(v+'.ttf','D',k)}
@@ -481,7 +469,6 @@ function materiaal(X){const m=new Map();for(const x of X){const t=(x.r.doel||'')
 function ritTotalen(R){let c=R.cat.map(q=>[...q]);if(/omes/i.test($('rOg').value)){const g=k=>c.find(q=>q[0]==='Aansluiting '+k),a=g('PV'),b=g('Laadpaal'),n=v=>+v.replace(/\./g,'').replace(',','.');if(a&&b){a[0]='Aansluitingen PV / Laadpaal';a[1]=(n(a[1])+n(b[1])).toLocaleString('nl-BE');c=c.filter(q=>q!==b)}}
   return[...c,['Werkuren',R.uren],['Kilometers',R.km.replace(/\./g,'')]]}
 const ritLeg=()=>['Verplaatsing/Werkuren',kort($('rOg').value).includes('mrsolar')?'Installatie/Vervanging':'Installatie'];
-function bladRit(R){const M=materiaal(R.D.flatMap(d=>d.x)),G=ritLeg();return`<h2>Werkoverzicht</h2><p>${R.sub}</p><p class="leg"><span>${G[0]}</span><span class="in">${G[1]}</span></p>`+ritRegels(R).map(d=>`<div class="k"><span>${dagVol(d.datum)}</span><span>Dagtotalen: ${uur(som(d.x,'tijd'))} uren, afstand: ${som(d.x,'km')} km</span></div><table class="rt"><tr><th class="van">Van</th><th>Reistijd</th><th>Naar</th><th>Doel</th><th>Werk<wbr>uren</th></tr>${d.rij.map(l=>`<tr class="${l.groen?'in':''}"><td class="van"><b>${esc(l.van)}</b><small>${esc(l.vp)}</small></td><td class="am"><b>${duur(l.x.reis)}</b><small>(${l.x.km} km)</small></td><td class="gr"><b>${esc(l.naar)}</b><small>${esc(l.np)}</small></td><td class="gr">${onderEen(l.x)}</td><td class="am">${l.werk}<small>${l.extra}</small></td></tr>`).join('')}</table>`).join('')+`<div class="tot">${ritTotalen(R).map(([k,v])=>`<span>${k}: <b>${v}</b></span>`).join('')}</div>${M.length?`<div class="k" style="background:#3c4653">Extra materialen</div><div class="tot" style="border:0;margin:0">${M.map(o=>`<span><b>${o.a}×</b> ${esc(o.n)}</span>`).join('')}</div>`:''}`}
 async function pdfRit(R){await script('jspdf/2.5.1/jspdf.umd.min.js');await letters();
   const doc=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});for(const[k,v]of[['normal','n'],['bold','b']]){doc.addFileToVFS(v+'.ttf',DEJAVU[v]);doc.addFont(v+'.ttf','D',k)}
   const L=30.75,W=564,C=[30.75,137.25,195.75,303,505.5,564],X=C.map(c=>c+4.6),INK='#1b2430',GR='#6b7480',KP='#5b6470',AM='#fff7e8',GN='#eaf8ee';let y;
@@ -508,7 +495,7 @@ const letters=async()=>{if(!window.DEJAVU)await new Promise((ok,nee)=>{const e=d
 function rapport(){$('rSw').hidden=!kort($('rOg').value).includes('mrsolar');$('rVrij').hidden=$('rP').value!=='v';$('rM').parentElement.hidden=/[va]/.test($('rP').value);const R=rData();$('pdf').disabled=!R.D.length;
   $('rNo').hidden=!R.open;$('rNo').textContent=`Let op: ${R.open} ${R.open===1?'rit':'ritten'} in deze periode ${R.open===1?'heeft':'hebben'} nog geen opdrachtgever en ${R.open===1?'staat':'staan'} niet in dit rapport.`;
   const leeg=R.D.flatMap(d=>d.x).filter(mist).length;if(leeg){$('rNo').hidden=false;$('rNo').textContent=(R.open?$('rNo').textContent+' ':'')+`Nog aan te vullen in dit rapport: ${leeg} ${leeg===1?'opdracht':'opdrachten'} zonder klantnaam of omschrijving.`}
-  $('blad').innerHTML=!R.D.length?'<p>Geen opdrachten voor deze keuze. Kies een andere periode of opdrachtgever.</p>':(perKlant()?bladKlant():bladRit(R))}
+  const nD=R.D.length,nO=R.D.flatMap(d=>d.x).filter(isOpdr).length;$('rTel').textContent=!nD?'Geen opdrachten voor deze keuze. Kies een andere periode of opdrachtgever.':`In dit rapport: ${nD} ${nD===1?'dag':'dagen'} en ${nO} ${nO===1?'opdracht':'opdrachten'}.`}
 const naam=(R,ext)=>`Werkoverzicht ${$('rOg').value}${perKlant()&&ext==='pdf'?' per klant':''} ${$('rQ').value} ${R.a} tot ${R.b}`.replace(/[^\p{L}\d ._-]/gu,' ').replace(/\s+/g,' ').trim()+'.'+ext;
 async function volUit(){if(document.fullscreenElement){volZelf=true;try{await document.exitFullscreen()}catch{volZelf=false}}}
 async function bewaar(filename,data){await volUit();const d=await window.claude?.use?.('downloads');if(!d)return meld('Downloaden lukt hier niet. Open de app in je browser.');try{await d.save({filename,data});meld('Bewaard in Downloads, map Mijn opdrachten.')}catch(e){if(e?.code!=='declined')meld('Bewaren lukte niet: '+(e?.message||''))}}
