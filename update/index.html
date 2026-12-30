@@ -234,17 +234,21 @@ function lees(doel){ // betekenis van een doeltekst
       if(/monitoring/i.test(d))tel('Monitoring',f*maal)}
   }
   return{inst,collega,extra,c}}
-/* installaties: elk toestel op een eigen lijn met een streepje ervoor; wat tussen haakjes staat, splitst niet */
-const ontleed=x=>{const m=x.ins&&x.doel.trim().match(/^(installatie|vervanging|enkel omv(?:ormer)?)\b[\s:]*(.+)$/is);if(!m)return null;
-  const t=m[2],u=[];let n=0,b='';
+/* hoofdomschrijving vet, de rest eronder met een streepje; wat tussen haakjes staat, splitst niet */
+const knip=(t,komma)=>{const u=[];let n=0,b='';
   for(let i=0;i<t.length;i++){const c=t[i];if(c==='(')n++;else if(c===')'&&n)n--;const na=/\s/.test(t[i+1]||''),voor=/\s/.test(t[i-1]||'');
-    if(!n&&na&&(/[-–]/.test(c)||(c==='+'&&voor&&!/^\s*extra mat|\(\+/i.test(b)))){u.push(b);b=''}else b+=c}
-  u.push(b);const L=[];
-  for(let d of u){d=d.trim();const los=[];for(let q;(q=d.match(/^(.*?)\s*\(((?:\+\s*\d|met\s)[^()]*)\)$/is));d=q[1].trim())los.unshift(q[2].trim());if(d)L.push(d);L.push(...los)}
-  return L.length?{kop:m[1][0].toUpperCase()+m[1].slice(1),L}:null};
-const onderEen=x=>{const o=ontleed(x);return o?`<b class="kopje">${esc(o.kop)}</b><ul class="lijn">${o.L.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:esc(x.doel)};
+    if(!n&&na&&((/[-–]/.test(c)&&!/toolbox\s*$/i.test(b))||(c===','&&komma&&!u.length)||(c==='+'&&voor&&!/^\s*extra mat|\(\+/i.test(b)))){u.push(b);b=''}else b+=c}
+  return[...u,b].map(d=>d.trim())};
+const haakjes=(d,re,vol)=>{const los=[];for(let q;(q=d.match(re))&&(q[1].trim()||!vol);d=q[1].trim())los.unshift(q[2].trim());return[d,...los].filter(Boolean)};
+const ontleed=x=>{const t=x.doel.trim();if(!t||x.thuis)return null;
+  let kop,D,m=x.ins&&t.match(/^(installatie|vervanging|enkel omv(?:ormer)?)\b[\s:]*(.+)$/is);
+  if(!m)m=t.match(/^(dnv|laden\s*(?:en|[-–/+&])\s*los+en|los+en\s*(?:en|[-–/+&])\s*laden)\b[\s:]*(?:[-–+,]\s*)?(.*)$/is);
+  if(m){kop=[m[1]];D=m[2]?knip(m[2]):[]}else{D=knip(t.replace(/\s*->\s*/g,' - '),true);kop=haakjes(D.shift(),/^(.*?)\s*\(([^()]*)\)$/s,true)}
+  const L=[...kop.slice(1),...D.flatMap(d=>haakjes(d,/^(.*?)\s*\(((?:\+\s*\d|met\s)[^()]*)\)$/is))];
+  return kop[0]?{kop:kop[0][0].toUpperCase()+kop[0].slice(1),L}:null};
+const onderEen=x=>{const o=ontleed(x);return o?`<b class="kopje">${esc(o.kop)}</b>${o.L.length?`<ul class="lijn">${o.L.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}`:esc(x.doel)};
 // zelfde indeling voor de PDF: lijnen met inspringing
-const pdfDoel=(x,breek,b,g)=>{const o=ontleed(x);return o?[{s:o.kop,vet:1},...o.L.flatMap(d=>breek(d,b-8,g,0).map((s,i)=>({s,dx:8,str:!i})))]:breek(x.doel||' ',b,g,0).map(s=>({s}))};
+const pdfDoel=(x,breek,b,g)=>{const o=ontleed(x);return o?[...breek(o.kop,b,g,1).map(s=>({s,vet:1})),...o.L.flatMap(d=>breek(d,b-8,g,0).map((s,i)=>({s,dx:8,str:!i})))]:breek(x.doel||' ',b,g,0).map(s=>({s}))};
 const isMag=r=>{const t=(r.doel+' '+r.naar).toLowerCase();return woorden(inst.magazijn).some(w=>t.includes(w))};
 const isThuis=r=>/^\s*(thuis|home|huis)\b/i.test(r.naar)||/^\s*(naar huis|thuis|huiswaarts)/i.test(r.doel);
 // Mr Solar: een vervanging telt per stuk, net als een installatie, en "Enkel omv" telt apart van PV.
@@ -435,7 +439,9 @@ function klantRapport(){const R=rData(),G=gemeentes(),T=inst.tarieven,q=$('rQ').
   const cat=[['PV','Aansluiting PV'],['Batterij','Aansluiting Batterij'],['E-Meter','Aansluiting E-Meter'],['Vervanging','Vervanging'],['Enkel omv','Enkel omv'],['Laadpaal','Aansluiting Laadpaal'],['Monitoring','Monitoring']].filter(([k])=>tot.c[k]).map(([k,n])=>[n,tot.c[k].toLocaleString('nl-BE')]);
   return{...R,D,cat:[...cat,['Werkuren',uur(tot.tijd)],['Kilometers',tot.km+' km']],cent:tot.cent,geld:!!T}}
 const LEG=['DNV/Bespreking/Afwerking','Installatie/Vervanging'];
-async function pdfKlant(){const R=klantRapport();await script('jspdf/2.5.1/jspdf.umd.min.js');
+// staan de totalen anders alleen op een extra blad, dan mag een dag doorlopen op het volgende blad
+async function pdfKlant(){const a=await tekenKlant(false,1);if(a.los)for(const f of[1,.96]){const b=await tekenKlant(true,f);if(!b.los)return b.doc.output('blob')}return a.doc.output('blob')}
+async function tekenKlant(door,f){let los=false;const R=klantRapport();await script('jspdf/2.5.1/jspdf.umd.min.js');
   await letters();
   const doc=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});for(const[k,v]of[['normal','n'],['bold','b']]){doc.addFileToVFS(v+'.ttf',DEJAVU[v]);doc.addFont(v+'.ttf','D',k)}
   const L=30.75,W=564,X=[36,168.6,358.5,427.7,558.7],INK='#1b2430',GR='#6b7480';let y;
@@ -445,19 +451,19 @@ async function pdfKlant(){const R=klantRapport();await script('jspdf/2.5.1/jspdf
   const grond=()=>vak('#f2f4f5',19.5,19.5,575.2,822.7),nieuw=()=>{doc.addPage();grond();y=22};grond();
   t('Werkoverzicht',L,45,15,1);t(R.sub,L,57.7,8.5,0,'#5b6470');
   [[LEG[0],L,'#fff1d5','#d9a441'],[LEG[1],155.8,'#e8f7ee','#4fae7a']].forEach(([s,x,v,o])=>{doc.setFillColor(v).setDrawColor(o).setLineWidth(.8).roundedRect(x+.4,65.9,5,5,1,1,'FD');t(s,x+10.5,71.3,7.8,0,'#3c4653')});y=78;
-  for(const d of R.D){const rij=d.rij.map(l=>{const n=breek(l.naam,126,7.8,1),o=pdfDoel(l.x,breek,183,7.6);return{l,n,o,h:Math.max(3+9.2*n.length+(l.plaats?8.8:2),5+8.25*o.length,21)}}),h=25.5+som(rij,'h');
-    if(y+h>820&&y>30)nieuw();
-    balk(14.25);t(dagVol(d.datum),36.75,y+10.4,9.5,1,'#ffffff');let x=W-6;
+  for(const d of R.D){const rij=d.rij.map(l=>{const n=breek(l.naam,126,7.8,1),o=pdfDoel(l.x,breek,183,7.6);return{l,n,o,h:Math.max(3+9.2*f*n.length+(l.plaats?8.8:2),(5+8.25*o.length)*f,21*f)}}),h=25.5+som(rij,'h');
+    if(door?y+25.5+rij[0].h>820:y+h>820&&y>30)nieuw();
+    const kopDag=meer=>{balk(14.25);t(dagVol(d.datum)+(meer?' (vervolg)':''),36.75,y+10.4,9.5,1,'#ffffff');let x=W-6;
     for(const[k,v,na]of[['Afstand:',d.km+' km',''],['Reistijd:',uur(d.reis),''],['Dagtotalen:',uur(d.tijd),' uren']]){const b=(s,g,f)=>{doc.setFont('D',f?'bold':'normal').setFontSize(g);const w=doc.getTextWidth(s);x-=w;return x};if(na)t(na,b(na,7.8),y+10.2,7.8,0,'#cfd6de');t(v,b(v,9,1),y+10.2,9,1,'#ffffff');t(k,b(k+' ',7.8),y+10.2,7.8,0,'#cfd6de');x-=10.5}
-    y+=14.25;vak('#fafafb',L,y,W,y+11.25);vak('#e4e7ec',L,y+10.5,W,y+11.25);doc.setCharSpace(.25);['KLANT','DOEL','WERKUREN','REISTIJD (Ø)'].forEach((k,i)=>t(k,X[i],y+7.7,6.2,1,'#5b6470'));if(R.geld){doc.setFont('D','bold').setFontSize(6.2);t('BEDRAG',X[4]-doc.getTextWidth('BEDRAG')-1.5,y+7.7,6.2,1,'#5b6470')}doc.setCharSpace(0);y+=11.25;
-    for(const{l,n,o,h}of rij){vak(l.groen?'#e8f7ee':'#fff1d5',L,y,W,y+h);vak('#ecf0f2',L,y+h-.6,W,y+h);n.forEach((s,i)=>t(s,X[0],y+7.7+9.2*i,7.8,1));if(l.plaats)t(l.plaats,X[0],y+7.4+9.2*n.length-.2,6.9,0,GR);o.forEach((q,i)=>{const yy=y+7.5+8.25*i;if(q.str)t('–',X[1],yy,7.6);t(q.s,X[1]+(q.dx||0),yy,7.6,q.vet)});
+    y+=14.25;vak('#fafafb',L,y,W,y+11.25);vak('#e4e7ec',L,y+10.5,W,y+11.25);doc.setCharSpace(.25);['KLANT','DOEL','WERKUREN','REISTIJD (Ø)'].forEach((k,i)=>t(k,X[i],y+7.7,6.2,1,'#5b6470'));if(R.geld){doc.setFont('D','bold').setFontSize(6.2);t('BEDRAG',X[4]-doc.getTextWidth('BEDRAG')-1.5,y+7.7,6.2,1,'#5b6470')}doc.setCharSpace(0);y+=11.25};kopDag();
+    for(const{l,n,o,h}of rij){if(door&&y+h>820){nieuw();kopDag(1)}vak(l.groen?'#e8f7ee':'#fff1d5',L,y,W,y+h);vak('#ecf0f2',L,y+h-.6,W,y+h);n.forEach((s,i)=>t(s,X[0],y+7.7+9.2*f*i,7.8,1));if(l.plaats)t(l.plaats,X[0],y+7.4+9.2*f*n.length-.2,6.9,0,GR);o.forEach((q,i)=>{const yy=y+7.5+8.25*f*i;if(q.str)t('–',X[1],yy,7.6);t(q.s,X[1]+(q.dx||0),yy,7.6,q.vet)});
       t(l.stuk||!l.werk?'—':duur(l.werk),X[2],y+7.5,7.6);if(l.extra)t(`+${duur(l.extra)} extra`,X[2],y+15.6,7.2,0,'#8a5a00');
       t(l.reis?duur(l.reis):'—',X[3],y+7.5,7.6,1);if(l.reis||l.km)t(`(${l.km} km)`,X[3],y+15.9,6.9,0,GR);if(R.geld)t(euro(l.cent),X[4],y+7.5,7.8,1,INK,'right');y+=h}
     y+=3}
-  if(y+(R.geld?81:57)>822)nieuw();balk(17.25);t('Totalen',38.2,y+12,9.5,1,'#ffffff');y+=17.25;vak('#ffffff',L,y,W,y+39.7);
+  if(y+(R.geld?81:57)>822){los=true;nieuw()}balk(17.25);t('Totalen',38.2,y+12,9.5,1,'#ffffff');y+=17.25;vak('#ffffff',L,y,W,y+39.7);
   const N=R.cat.length,breed=N>2?74:(W-L)/N,smal=N>2?(W-L-2*breed+16)/(N-2):breed;let x=L;R.cat.forEach(([k,v],i)=>{const w=N>2?(i<N-2?smal:i===N-2?breed-16:breed):breed;k.split(' ').length>1&&k!=='Enkel omv'?k.split(' ').forEach((s,j)=>t(s,x+w/2,y+9.6+7.4*j,6.7,1,'#5b6470','center')):t(k,x+w/2,y+9.6,6.7,1,'#5b6470','center');t(v,x+w/2,y+32,12,1,INK,'center');x+=w;if(i<N-1)vak('#ecf0f2',x-.4,y,x+.4,y+39.7)});y+=39.7;
   if(R.geld){vak('#ffffff',L,y,W,y+24);vak('#ecf0f2',L,y,W,y+.75);t('Totaal',38.2,y+15.5,9.5,1);t(euro(R.cent),W-7.5,y+16,12.5,1,INK,'right')}
-  return doc.output('blob')}
+  return{doc,los}}
 /* Werkoverzicht per rit */
 function ritRegels(R){const G=gemeentes(),vol=new Map(alle().map(d=>[d.datum,d.x]));const naarN=x=>x.r.klant||naamUit(x.r.naar)||(x.mag?'Magazijn':'');
   return R.D.map(d=>({...d,rij:d.x.map(x=>{const V=vol.get(d.datum)||[],vor=V[V.findIndex(q=>q.r.id===x.r.id)-1],pv=post(x.r.van),pn=vor?gemeente(vor,G):'';
