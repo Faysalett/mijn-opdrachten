@@ -8,7 +8,17 @@ const vraag=(f,...a)=>new Promise((ok,nee)=>{const id='v'+ ++nr;open.set(id,[ok,
 const ruw=T.alles();let stuk=!ruw;const doc=new Map(Object.entries(ruw?JSON.parse(ruw):{}));
 const kloon=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),luister=new Set();let tl;
 const seintje=()=>{clearTimeout(tl);tl=setTimeout(()=>luister.forEach(f=>f()),60)};
-const schrijf=(pad,data)=>{const f=T.zet(pad,data===null?null:JSON.stringify(data));if(f)throw new Error(f);data===null?doc.delete(pad):doc.set(pad,kloon(data));seintje()};
+const schrijf=(pad,data)=>{const f=T.zet(pad,data===null?null:JSON.stringify(data));if(f)throw new Error(f);data===null?doc.delete(pad):doc.set(pad,kloon(data));seintje();if(pad!=='instellingen/sync')autoStraks()};
+/* automatische kopie: een minuut na de laatste wijziging, bij het verlaten van de app en minstens een keer per dag */
+let autoT,autoVuil=false,autoNu=null;const autoStraks=()=>{autoVuil=true;clearTimeout(autoT);autoT=setTimeout(()=>auto(),6e4)};
+const dagNu=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),inhoud=d=>JSON.stringify({soort:'mijn-opdrachten',v:1,om:d.toISOString(),doc:Object.fromEntries(doc)});
+/* de kopie op een gekozen plek is vervallen, want OneDrive laat dat niet toe: een eerdere keuze wordt losgelaten */
+if(T.wolkPlek&&T.wolkPlek())T.wolkWeg();
+const auto=()=>autoNu??=(async()=>{if(!T.stil||stuk||![...doc.keys()].some(k=>k.startsWith('dagen/')))return;const d=new Date();let l='';try{l=localStorage.autoKopie||''}catch{}
+  if(!autoVuil&&l&&dagNu(new Date(l))===dagNu(d))return;autoVuil=false;clearTimeout(autoT);
+  try{await vraag('stil',`Automatische kopie ${dagNu(d)}.json`,inhoud(d));try{localStorage.autoKopie=d.toISOString();delete localStorage.autoFout}catch{}}catch(e){autoVuil=true;try{localStorage.autoFout=e.message||'onbekend'}catch{}}
+  dispatchEvent(new Event('autokopie'))})().finally(()=>autoNu=null);
+addEventListener('load',()=>setTimeout(auto,8e3));document.addEventListener('visibilitychange',()=>{if(document.hidden&&autoVuil)auto()});
 const meta={fromCache:false},dSnap=pad=>({id:pad.split('/').pop(),exists:doc.has(pad),data:()=>kloon(doc.get(pad)),metadata:meta});
 const hoor=(maak,f)=>{const g=()=>f(maak());luister.add(g);setTimeout(g,0);return()=>luister.delete(g)};
 const db={doc:pad=>({get:async()=>dSnap(pad),set:async d=>schrijf(pad,d),delete:async()=>schrijf(pad,null),onSnapshot:f=>hoor(()=>dSnap(pad),f)}),
@@ -70,8 +80,8 @@ window.claude={use:async n=>({db:stuk?null:db,mcp,downloads})[n]};
 
 /* reservekopie */
 const PADOK=/^(dagen\/\d{4}-\d\d-\d\d|instellingen\/(app|sync|kluis))$/;
-window.toestel={versie:()=>T.versie?T.versie():0,gezond:()=>T.gezond?.(),herlaad:()=>T.herlaad?T.herlaad():location.reload(),bijwerk:async()=>T.bijwerk?await vraag('bijwerk'):'actueel',login,uitloggen:()=>{houd(null);sessie=null},aangemeld:()=>!!aan?.toegang,
-  kopie:async()=>{const d=new Date(),n=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);await bewaar(`Mijn opdrachten reservekopie ${n}.json`,JSON.stringify({soort:'mijn-opdrachten',v:1,om:d.toISOString(),doc:Object.fromEntries(doc)}),true);try{localStorage.kopie=d.toISOString()}catch{}},
+window.toestel={kanAuto:!!T.stil,versie:()=>T.versie?T.versie():0,gezond:()=>T.gezond?.(),herlaad:()=>T.herlaad?T.herlaad():location.reload(),bijwerk:async()=>T.bijwerk?await vraag('bijwerk'):'actueel',login,uitloggen:()=>{houd(null);sessie=null},aangemeld:()=>!!aan?.toegang,
+  kopie:async()=>{const d=new Date();await bewaar(`Mijn opdrachten reservekopie ${dagNu(d)}.json`,inhoud(d),true);try{localStorage.kopie=d.toISOString()}catch{}},
   lees:t=>{const j=json(t),o=j?.soort==='mijn-opdrachten'&&j.v===1&&j.doc;if(!o||typeof o!=='object')return null;for(const[k,v]of Object.entries(o)){if(!PADOK.test(k)||!v||typeof v!=='object'||(k.startsWith('dagen/')&&(v.datum!==k.slice(6)||!Array.isArray(v.ritten))))return null}return{doc:o,om:j.om,dagen:Object.keys(o).filter(k=>k.startsWith('dagen/')).length}},
   nu:()=>[...doc.keys()].filter(k=>k.startsWith('dagen/')).length,
   zetTerug:o=>{const f=T.vervang(JSON.stringify(o.doc));if(f)throw new Error(f);location.reload()}};
