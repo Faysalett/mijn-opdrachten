@@ -8,7 +8,7 @@
 <style>@font-face{font-family:Barlow;font-weight:400;src:url(barlow-400.woff2)}@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2)}@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2)}@font-face{font-family:Barlow;font-weight:700;src:url(barlow-700.woff2)}@font-face{font-family:Barlow;font-weight:800;src:url(barlow-800.woff2)}</style>
 <script src="brug.js"></script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141415);--ink:light-dark(#1b1a1b,#f1f0f0);--soft:light-dark(#5f5d5e,#b3b0b1);--line:light-dark(#dcdcdb,#3a393a);--top:#c5c7c4;--opt:#000;--acc:#6d1a2d;--opa:#fff;--fill:light-dark(#f1f1f0,#262526);--green:light-dark(#d5f0cf,#1f4426);--gink:light-dark(#0f5a24,#a9e8b4);--red:light-dark(#b3261e,#ff9d92)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141415);--ink:light-dark(#1b1a1b,#f1f0f0);--soft:light-dark(#5f5d5e,#b3b0b1);--line:light-dark(#dcdcdb,#3a393a);--top:#c5c7c4;--opt:#000;--acc:#6d1a2d;--opa:#fff;--fill:light-dark(#f1f1f0,#262526);--green:light-dark(#d5f0cf,#1f4426);--gink:light-dark(#0f5a24,#a9e8b4);--red:light-dark(#b3261e,#ff9d92);--oranje:light-dark(#fff1d5,#43310f);--oink:light-dark(#5a3c05,#f3d08e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
@@ -68,10 +68,10 @@ main{padding-top:18px}
 .dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:6px}
 .dh h3{font-size:19px;font-weight:800}.dh b{white-space:nowrap;flex:none}
 .rit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 14px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400;align-items:start}
-.rit.in{background:var(--green);color:var(--gink);padding-inline:8px;border-radius:6px;margin-top:4px}
+.rit.in,.rit.dnv{background:var(--green);color:var(--gink);padding-inline:8px;border-radius:6px;margin-top:4px}.rit.dnv{background:var(--oranje);color:var(--oink)}
 .rit strong{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.rit small{display:block;font-size:14px;margin-top:1px}.rit .d{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .lijn{list-style:none;margin:0;padding:0}.lijn li{position:relative;padding-left:13px}.lijn li::before{content:'–';position:absolute;left:0}.kopje{display:block;font-weight:700}
-.rit .tag{font-size:13px;color:var(--soft);grid-column:1/3}.rit.in .tag{color:inherit}.rit .no{color:var(--red);font-weight:600}
+.rit .tag{font-size:13px;color:var(--soft);grid-column:1/3}.rit.in .tag,.rit.dnv .tag{color:inherit}.rit .no{color:var(--red);font-weight:600}
 .wijs{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px}.wijs button{padding:6px 12px;font-size:15px}
 .leeg{padding:34px 0;display:grid;gap:14px;max-width:34em}.leeg ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
 </style>
@@ -410,7 +410,7 @@ function lijst(){
   if(!D.length){$('lijst').innerHTML=`<div class="leeg"><p>${q?'Niets gevonden voor deze zoekopdracht.':'Geen opdrachten in deze periode.'}</p>${q?'':'<div class="row"><button data-laatst>Naar de laatste opdrachten</button><button data-nieuw>Opdracht toevoegen</button></div>'}</div>`;return}
   const tot=D.length,G=gemeentes();
   $('lijst').innerHTML=(q?`<p style="margin-top:16px;font-weight:600">${D.reduce((s,d)=>s+d.x.length,0)} ritten gevonden, ${uur(som(D.flatMap(d=>d.x),'tijd'))} – ${som(D.flatMap(d=>d.x),'km')} km</p>`:'')+D.slice(0,toon).map(d=>{const open=d.x.some(x=>!x.og);return`<section class="day" id="d-${d.datum}"><div class="dh"><h3>${dagNaam(d.datum)}${q||lang||aanvul?' '+d.datum.slice(0,4):''}</h3>${aanvul?'':`<b>${uur(som(d.x,'tijd'))} – ${som(d.x,'km')} km</b>`}</div>`+
-    d.x.map(x=>{const g=gemeente(x,G),mis=geenNaam(x),n=x.r.klant||(mis?'Klantnaam ontbreekt':x.naarT||'Onbekend');return`<button class="rit${x.ins?' in':''}" data-d="${d.datum}" data-r="${esc(x.r.id)}"><span class="kl"><strong${mis?' class="no"':''}>${esc(n)}</strong>${g&&g!==n?`<small>${esc(g)}</small>`:''}</span><span class="d">${x.doel.trim()||!isOpdr(x)?onderEen(x):'<b class="no">Omschrijving kiezen</b>'}</span>${x.og?'':'<span class="tag no">Nog toe te wijzen</span>'}</button>`}).join('')+
+    d.x.map(x=>{const g=gemeente(x,G),mis=geenNaam(x),n=x.r.klant||(mis?'Klantnaam ontbreekt':x.naarT||'Onbekend');return`<button class="rit${x.ins?' in':!x.thuis&&x.doel.trim()?' dnv':''}" data-d="${d.datum}" data-r="${esc(x.r.id)}"><span class="kl"><strong${mis?' class="no"':''}>${esc(n)}</strong>${g&&g!==n?`<small>${esc(g)}</small>`:''}</span><span class="d">${x.doel.trim()||!isOpdr(x)?onderEen(x):'<b class="no">Omschrijving kiezen</b>'}</span>${x.og?'':'<span class="tag no">Nog toe te wijzen</span>'}</button>`}).join('')+
     (open&&inst.opdrachtgevers.length?`<div class="wijs">Rest van deze dag is voor ${inst.opdrachtgevers.map(o=>`<button data-wijs="${d.datum}" data-og="${esc(o.naam)}">${esc(o.naam)}</button>`).join('')}</div>`:'')+'</section>'}).join('')+(tot>toon?`<div class="row" style="margin-top:22px"><button data-meer>Toon oudere ritten (nog ${tot-toon} dagen)</button></div>`:'')+(q?'':'<div class="row" style="margin-top:22px"><button data-nieuw>Opdracht toevoegen</button></div>')}
 
 /* rapport */
