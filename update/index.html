@@ -132,8 +132,9 @@ header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:n
   <p class="hint">Komt een herkenningswoord voor in het doel, de notitie of het adres, dan wijst de app de rit vanzelf toe.</p>
   <div id="ogs" class="g"></div>
   <div class="row"><button class="p" id="ogSave">Opdrachtgevers bewaren</button><button id="ogPlus">Opdrachtgever toevoegen</button></div>
-      <h2 style="margin-top:14px">Tarieven Mr Solar</h2><p class="hint">In euro. Voor de bedragen in het werkoverzicht per klant.</p>
+      <h2 style="margin-top:14px">Tarieven Mr Solar</h2><p class="hint">In euro. Voor de bedragen in het werkoverzicht per klant. Wijzig je een tarief, dan houden opdrachten van voor de gekozen datum hun oude tarief.</p>
       <div id="tar" class="row"></div>
+      <label id="tVanL" style="max-width:280px">Nieuwe tarieven gelden vanaf<input type="date" id="tVan"></label><p class="hint" id="tOud" hidden></p>
       <div class="row"><button class="p" id="tSave">Tarieven bewaren</button></div>
       <h2 style="margin-top:14px">Keuzelijsten</h2><p class="hint">Dit zijn de knoppen die je ziet bij het openen van een rit. Tik op een naam om die te wijzigen, of op × om die weg te halen. Alles wordt meteen bewaard. Oude ritten en hun telling veranderen niet.</p>
       <div id="kz" class="g"></div>
@@ -429,15 +430,17 @@ const duur=m=>m<60?m+' min':uur(m),euro=c=>'€ '+(c/100).toLocaleString('nl-BE'
 function klantRegel(x,G){const c={...x.c},stuk=x.ins&&x.stil;if(c.EMS){c['E-Meter']=(c['E-Meter']||0)+c.EMS;delete c.EMS}
   return{x,naam:x.r.klant||x.naarT||'Onbekend',plaats:gemeente(x,G),doel:x.doel,groen:x.ins,stuk,werk:x.tijd-x.reis,extra:stuk?lees(x.r.doel||'').extra:0,c,reis:0,km:0}}
 const ROND='2026-12-30';
-function klantRapport(){const R=rData(),G=gemeentes(),T=inst.tarieven,q=$('rQ').value.trim(),tot={c:{},tijd:0,km:0,cent:0};
-  const D=kies(R.a,R.b,$('rOg').value,'').map(d=>{const nut=d.x.filter(x=>!x.thuis&&!(x.mag&&x.tijd===x.reis)),L=(nut.length?nut:d.x.slice(0,1)).map(x=>klantRegel(x,G)),K=L.some(l=>!l.x.mag)?L.filter(l=>!l.x.mag):L;
+// een wijziging van de tarieven geldt pas vanaf een datum; tarievenOud:[{tot,t}] bewaart wat er voor die datum gold
+const tariefOp=d=>{const o=(inst.tarievenOud||[]).filter(q=>d<q.tot).sort((a,b)=>a.tot<b.tot?-1:1)[0];return o?o.t:inst.tarieven};
+function klantRapport(){const R=rData(),G=gemeentes(),q=$('rQ').value.trim(),tot={c:{},tijd:0,km:0,cent:0};
+  const D=kies(R.a,R.b,$('rOg').value,'').map(d=>{const T=tariefOp(d.datum);const nut=d.x.filter(x=>!x.thuis&&!(x.mag&&x.tijd===x.reis)),L=(nut.length?nut:d.x.slice(0,1)).map(x=>klantRegel(x,G)),K=L.some(l=>!l.x.mag)?L.filter(l=>!l.x.mag):L;
     // reistijd en kilometers van de dag gelijk verdeeld over de klanten; vanaf ROND bij elke klant hetzelfde, afgerond op 5. Oudere dagen blijven zoals ze gefactureerd zijn: rest bij de eersten
     for(const k of['reis','km']){const t=som(d.x,k),b=Math.floor(t/K.length);if(d.datum>=ROND)K.forEach(l=>l[k]=5*Math.round(t/K.length/5));else K.forEach((l,i)=>l[k]=b+(i<t-b*K.length?1:0))}
     L.forEach(l=>l.cent=T?Math.round(((l.werk+l.reis)/60*(T.uur||0)+l.km*(T.km||0)+Object.entries(l.c).reduce((s,[k,n])=>s+n*(T[k]||0),0))*100+1e-6):0);
     const Z=L.filter(l=>past(l.x,q));return{datum:d.datum,rij:Z,tijd:som(Z,'werk')+som(Z,'reis'),reis:som(Z,'reis'),km:som(Z,'km')}}).filter(d=>d.rij.length);
   for(const d of D){tot.tijd+=d.tijd;tot.km+=d.km;for(const l of d.rij){tot.cent+=l.cent;for(const k in l.c)tot.c[k]=(tot.c[k]||0)+l.c[k]}}
   const cat=[['PV','Aansluiting PV'],['Batterij','Aansluiting Batterij'],['E-Meter','Aansluiting E-Meter'],['Vervanging','Vervanging'],['Enkel omv','Enkel omv'],['Laadpaal','Aansluiting Laadpaal'],['Monitoring','Monitoring']].filter(([k])=>tot.c[k]).map(([k,n])=>[n,tot.c[k].toLocaleString('nl-BE')]);
-  return{...R,D,cat:[...cat,['Werkuren',uur(tot.tijd)],['Kilometers',tot.km+' km']],cent:tot.cent,geld:!!T}}
+  return{...R,D,cat:[...cat,['Werkuren',uur(tot.tijd)],['Kilometers',tot.km+' km']],cent:tot.cent,geld:D.some(d=>tariefOp(d.datum))}}
 const LEG=['DNV/Bespreking/Afwerking','Installatie/Vervanging'];
 // staan de totalen anders alleen op een extra blad, dan mag een dag doorlopen op het volgende blad
 async function pdfKlant(){const a=await tekenKlant(false,1);if(a.los)for(const f of[1,.96]){const b=await tekenKlant(true,f);if(!b.los)return b.doc.output('blob')}return a.doc.output('blob')}
@@ -532,7 +535,7 @@ const EV={eStart:'start',eOg:'og',eKlant:'klant',eDoel:'doel',eVan:'van',eNaar:'
 const STD={omv:[['Huawei','3K-LB0','3,68K-LB0','4,6K-LB0','6KTL-M1','8K-MAP0','10K-MAP0'],['SAJ','HS3-5K-S2','HS3-6K-T2','EK60-5K-LS2','AS2-5K','AS2-10K-T2','HS2-5K','HS2-6K-T2'],['Solis','S5-5K','S6-5K','S6-10K','RHI-3,6K','RHI-5K'],['Growatt','MIN 5000TL-XH2','MIC-750TL-X'],['Fronius','Primo Gen24 4.0','Primo Gen24 5.0'],['SolarEdge','SE3000H','SE5000H'],['SMA'],['Enphase']].map(([n,...t])=>({n,t})),
   batm:[['Huawei','5','7','10','14','15','21'],['SAJ','5','10','15','16','20','25'],['BYD','5,1','7,7','8,3','10,2','11','12,8','13,8','16,6','19,3','22,1'],['Pylontech','4,8','9,6','14,4'],['Growatt','5','10','15','20'],['Enphase','5','10','15'],['Fronius','6,3','9,6','12,6','15,8']].map(([n,...t])=>({n,t})),lp:['Smappee EV Wall','Alfen Eve Single','Alfen Eve Double','Huawei Smart Charger'],em:['E-Meter','EMMA','Envoy S-Metered'],ems:['Flexiobox','GRNRG','Lewiz'],bu:['Back-up Kastje','Smartguard 63A S0/T0','Fronius Back-up Controller 3PN 35A'],
   mat:[{n:'Automaat 2P',p:'2P-',t:['10A','16A','20A','25A','32A','40A','50A','63A']},{n:'Automaat 4P',p:'4P-',t:['16A','20A','25A','32A','40A','50A','63A']},{n:'Diff. 2P',p:'Diff. 2P-',t:['40A-30ma','40A-300ma','63A-30ma','63A-300ma']},{n:'Diff. 4P',p:'Diff. 4P-',t:['40A-30ma','40A-300ma','63A-30ma','63A-300ma']},{n:'Zekeringskast',p:'Zekeringskast ',t:['4mod','8mod','12mod','18mod','24mod','36mod']},{n:'Stopcontact',p:'Stopcontact ',t:[]}],
-  werk:[{n:'DNV',s:' - ',top:true,w:['Nazicht installatie','Nazicht laadpaal','Nazicht batterij','Aansluiting EMMA aanpassen','Monitoring','Updates','Foutzoeken','Nazicht metingen','Netwerkconnectie','Uitleg app','GST plaatsen','PV-meter plaatsen','Kabelgootjes plaatsen']},{n:'Bespreking',s:' - ',top:true,w:[]},{n:'Laden en Lossen',s:' + ',top:true,w:['Bespreking','Toolboxmeeting']},
+  werk:[{n:'DNV',s:' - ',top:true,w:['Nazicht installatie','Nazicht laadpaal','Nazicht batterij','Aansluiting EMMA aanpassen','Monitoring','Updates','Foutzoeken','Nazicht metingen','Netwerkconnectie','Uitleg app','GST plaatsen','PV-meter plaatsen','Kabelgootjes plaatsen','Dongle plaatsen','Dongle vervangen','Laadkabel vervangen','PV-meter vervangen','EMMA plaatsen','Afkeuring oplossen','Niemand aanwezig']},{n:'Bespreking',s:' - ',top:true,w:[]},{n:'Laden en Lossen',s:' + ',top:true,w:['Bespreking','Toolboxmeeting']},
     {n:'Nazicht',s:' ',w:['installatie','laadpaal','batterij','metingen','Lewiz','GRNRG','foutzoeken','updates','uitleg app']},{n:'Afwerking',s:' ',w:['kabeltraject','kabelgoot','E-meter','laadpaal','opstart','Monitoring']},{n:'Technisch plaatsbezoek',s:' - ',w:[]},{n:'Niemand aanwezig',s:' - ',w:[]},{n:'Einde',s:' - ',w:[]}]};
 // Eerst was er een gezamenlijke kWh-lijst (bat) en merken als tekst; die blijven leesbaar.
 const keuze=()=>{const k={...STD,...inst.keuze};if(k.batm.some(x=>typeof x==='string')){const eig=(k.bat||[]).filter(v=>!['5','7','9,6','10','14','15','16','21','25'].includes(v));k.batm=k.batm.map(n=>typeof n==='string'?{n,t:[...(STD.batm.find(o=>o.n===n)||{t:[]}).t,...eig]}:n)}delete k.bat;return k};
@@ -623,7 +626,7 @@ $('kz').onclick=async e=>{const b=e.target.closest('button');if(!b||!K)return;co
   if(x.weg){const[pad,i]=x.weg.split('|'),n=naamVan(kzLijst(keuze(),pad)[i]);if(!b.classList.contains('zeker')){b.classList.add('zeker');b.textContent='Weg?';return}if(!mag())return;const k=kopie();kzLijst(k,pad).splice(+i,1);await kzBewaar(k,`${n} weggehaald.`)}};
 $('kz').onchange=async e=>{const i=e.target.dataset.top;if(i===undefined||!K||!mag())return;const k=kopie();k.werk[i].top=e.target.checked;await kzBewaar(k)};
 const ogKaart=(o,i)=>`<div class="og"><label>Naam<input id="on${i}" data-n value="${esc(o.naam)}"></label><label>Herkenningswoorden, met komma's<input id="ow${i}" data-w value="${esc(o.woorden||'')}"></label><label class="ck"><input id="oi${i}" type="checkbox" data-i ${o.installatie!==false?'checked':''}>Installaties groen, en hun tijd niet meetellen</label><div class="row"><button data-x>Weghalen</button></div></div>`;
-let K=null,vuil=false,ogVuil=false;let tVuil=false;function ogVul(){kzVul();if(!K)$('tar').innerHTML='';else if(!tVuil)$('tar').innerHTML=TAR.map(([k,n],i)=>`<label>${n}<input id="tr${i}" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" value="${esc(inst.tarieven?.[k]??'')}"></label>`).join('');
+let K=null,vuil=false,ogVuil=false;let tVuil=false;function ogVul(){kzVul();if(!K)$('tar').innerHTML='';else if(!tVuil)$('tar').innerHTML=TAR.map(([k,n],i)=>`<label>${n}<input id="tr${i}" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" value="${esc(inst.tarieven?.[k]??'')}"></label>`).join('');if(K&&!tVuil)tToon();
   if(!K)$('ogs').innerHTML='';else if(!ogVuil)$('ogs').innerHTML=inst.opdrachtgevers.map(ogKaart).join('')||'<p>Nog geen opdrachtgevers.</p>'}
 function instVul(){ogVul();if(vuil)return;$('iMag').value=inst.magazijn;$('iKm').value=inst.vasteKm||''}
 $('v-inst').addEventListener('input',()=>vuil=true);
@@ -634,7 +637,14 @@ async function instBewaar(wijz){const n={...inst,...wijz};await schrijf('instell
 $('iSave').onclick=async()=>{if(!mag())return;try{await instBewaar({magazijn:$('iMag').value.trim(),vasteKm:+$('iKm').value||0});vuil=false;instVul();teken();meld('Instellingen bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}};
 async function ogBewaar(){const L=[...$('ogs').querySelectorAll('.og')].map(k=>({naam:k.querySelector('[data-n]').value.trim(),woorden:k.querySelector('[data-w]').value.trim(),installatie:k.querySelector('[data-i]').checked})).filter(o=>o.naam);await instBewaar({opdrachtgevers:L});ogVuil=false;ogVul();teken()}
 $('tar').addEventListener('input',()=>tVuil=true);
-async function tBewaar(){const t={};TAR.forEach(([k],i)=>{const v=$('tr'+i).value;if(v!=='')t[k]=+v});await instBewaar({tarieven:Object.keys(t).length?t:null});tVuil=false;ogVul();teken()}
+const tLaatst=()=>(inst.tarievenOud||[]).reduce((m,q)=>q.tot>m?q.tot:m,''),tZelfde=(a,b)=>TAR.every(([k])=>(a?.[k]??null)===(b?.[k]??null)),dagNL=(d,n=0)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'})};
+// standaard vanaf vandaag, of vanaf morgen als er vandaag al opdrachten zijn
+const tStart=()=>{const n=vandaag(),x=new Date();x.setDate(x.getDate()+1);const d=dagen.get(n)?.ritten?.length?iso(x.getFullYear(),x.getMonth()+1,x.getDate()):n,l=tLaatst();return l>d?l:d};
+function tToon(){$('tVanL').hidden=!inst.tarieven;$('tVan').value=tStart();const O=[...(inst.tarievenOud||[])].sort((a,b)=>a.tot<b.tot?1:-1),g=t=>TAR.filter(([k])=>t?.[k]!=null).map(([k])=>`${k==='uur'?'uur':k==='km'?'km':k} ${t[k].toLocaleString('nl-BE')}`).join(', ')||'geen';
+  $('tOud').hidden=!O.length;$('tOud').innerHTML=O.length?`<b>De tarieven hierboven gelden vanaf ${esc(dagNL(O[0].tot))}.</b>`+O.map(q=>`<br>Tot en met ${esc(dagNL(q.tot,-1))}: ${esc(g(q.t))}`).join(''):''}
+async function tBewaar(){const t={};TAR.forEach(([k],i)=>{const v=$('tr'+i).value;if(v!=='')t[k]=+v});const nu=Object.keys(t).length?t:null,oud=inst.tarievenOud||[],w={tarieven:nu};
+  if(!tZelfde(nu,inst.tarieven)&&inst.tarieven){const van=$('tVan').value||tStart(),l=tLaatst();if(van<l)throw new Error(`kies een datum vanaf ${dagNL(l)}, want toen wijzigden de tarieven al`);if(van!==l)w.tarievenOud=[...oud,{tot:van,t:inst.tarieven}]}
+  await instBewaar(w);tVuil=false;ogVul();teken()}
 $('tSave').onclick=async()=>{if(!K||!mag())return;try{await tBewaar();meld('Tarieven bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}};
 $('ogSave').onclick=async()=>{if(!K||!mag())return;try{await ogBewaar();meld('Opdrachtgevers bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}};
 
