@@ -543,7 +543,7 @@ const STDW=new Set(STD.werk.flatMap(o=>o.w));
 const CAT={omv:'Omvormer',bat:'Batterij',lp:'Laadpaal',em:'E-Meter/EMS',bu:'Back-up'};
 let OMV,BATM,LPN,GROEP,ONDER,SOORT,GR2;
 function laadKeuze(){const k=keuze();OMV=Object.fromEntries(k.omv.map(o=>[o.n,o.t]));BATM=Object.fromEntries(k.batm.map(o=>[o.n,o.t]));LPN=k.lp;GROEP={em:[...k.em,...k.ems],bu:k.bu};ONDER=[...GROEP.em,...GROEP.bu,'Monitoring'];
-  SOORT={Installatie:{d:1},Vervanging:{d:1,cat:['omv','bat'],o:[]},'Enkel omv':{d:1,enkel:1,cat:['omv'],o:['Monitoring']}};for(const o of k.werk)SOORT[o.n]=o.w.length?{w:o.w,v:o.n+o.s}:{};GR2=k.werk.filter(o=>o.top).map(o=>o.n)}
+  SOORT={Installatie:{d:1},Vervanging:{d:1,cat:['omv','bat'],o:['Monitoring']},'Enkel omv':{d:1,enkel:1,cat:['omv'],o:['Monitoring']}};for(const o of k.werk)SOORT[o.n]=o.w.length?{w:o.w,v:o.n+o.s}:{};GR2=k.werk.filter(o=>o.top).map(o=>o.n)}
 laadKeuze();
 const EXTRA=['15min','30min','45min','1u','1u30','2u','2u30','3u','4u'];
 const GR1=['Installatie','Vervanging','Enkel omv'];let M=null,vorig=null,meer=false;
