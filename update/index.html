@@ -550,9 +550,11 @@ const GR1=['Installatie','Vervanging','Enkel omv'];let M=null,vorig=null,meer=fa
 const rang=o=>({omv:0,bat:1,lp:6})[o.cat]??(o.n==='Monitoring'?9:3+ONDER.indexOf(o.n)/1000);
 const deelNaam=o=>{const v=(o.vrij||o.type||'').trim();if(o.cat==='omv')o.n=o.merk?(o.merk+' '+v).trim():v||'Omvormer';if(o.cat==='bat')o.n=['Batt.',o.merk,v&&v.replace(/\s*kwh$/i,'')+'Kwh'].filter(Boolean).join(' ');if(o.cat==='lp')o.n=!v?'Laadpaal':/^huawei smart\s?charger/i.test(v)?v:'Laadpaal '+v};
 const deelTekst=o=>(o.aantal>1?o.aantal+'x ':'')+o.n+(M.s==='Enkel omv'&&o.cat==='omv'?' (Enkel omv)':'')+(o.aantal===.5?' (1/2)':'');
-function maakTekst(){const c=SOORT[M.s];let t=M.s;if(c.d){const L=[...M.delen].sort((a,b)=>rang(a)-rang(b)).map(deelTekst);t=((c.enkel?'Installatie':M.s)+' '+L.join(M.s==='Vervanging'?' + ':' - ')).trim()}
+function tekstVan(){const c=SOORT[M.s];let t=M.s;if(c.d){const L=[...M.delen].sort((a,b)=>rang(a)-rang(b)).map(deelTekst);t=((c.enkel?'Installatie':M.s)+' '+L.join(M.s==='Vervanging'?' + ':' - ')).trim()}
   else if(c.w){const W=c.w.filter(x=>M.werk.has(x)).map((x,i)=>i&&STDW.has(x)&&/^[A-Z][a-z]/.test(x)&&!/^(Lewiz|Monitoring|Bespreking|Toolbox)/.test(x)?x[0].toLowerCase()+x.slice(1):x);t=W.length?c.v+W.join(' + '):M.s}
-  if(M.wie)t+=` (Met ${M.wie[0].toUpperCase()+M.wie.slice(1)})`;if(c.d&&M.extra)t+=` (+${M.extra}${M.reden?' '+M.reden.replace(/[()]/g,''):''})`;if((c.d||c.w)&&matTekst())t+=' - Extra materiaal: '+matTekst();$('eDoel').value=t}
+  if(M.wie)t+=` (Met ${M.wie[0].toUpperCase()+M.wie.slice(1)})`;if(c.d&&M.extra)t+=` (+${M.extra}${M.reden?' '+M.reden.replace(/[()]/g,''):''})`;if((c.d||c.w)&&matTekst())t+=' - Extra materiaal: '+matTekst();return t}
+// zelf getypte tekst die een knop zou overschrijven, blijft terug te halen
+function maakTekst(){const nu=$('eDoel').value;if(nu.trim()&&nu!==M.laatst)vorig=nu;$('eDoel').value=M.laatst=tekstVan()}
 const chip=(k,v,aan,t)=>`<button type="button" data-${k}="${esc(v)}" aria-pressed="${!!aan}">${esc(t||v)}</button>`;
 // Extra materiaal: soort kiezen, dan het type; elk stuk heeft een aantal
 const matTekst=()=>[...M.mat.map(o=>(o.a>1?o.a+'x ':'')+o.n),...(M.matV?[M.matV]:[])].join(', ');
@@ -578,8 +580,29 @@ function kTeken(){const qp=$('eP').value.replace(/\D/g,''),qn=$('eN').value.trim
   for(const d of dagen.values())for(const r of d.ritten)if(r.klant&&(!ogSlot||!ogKeus||r.og===ogKeus)){const a=String(r.naar||'').toLowerCase(),z=m.get(r.klant)||{p:0,d:''};z.p=Math.max(z.p,n&&(a===n||a.endsWith(', '+n))?2:g&&post(r.naar)===g?1:0);if(d.datum>z.d)z.d=d.datum;m.set(r.klant,z)}
   const L=m.has($('eKlant').value.trim())?[]:[...m].filter(([k,z])=>q?past(k):z.p).sort((a,b)=>b[1].p-a[1].p||b[1].d.localeCompare(a[1].d)).slice(0,5);$('eK').innerHTML=L.map(([k])=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}
 $('eP').oninput=$('eN').oninput=kSamen;$('eP').onchange=()=>{$('eP').value=pNet($('eP').value);kSamen()};$('eNaar').oninput=kTeken;$('eK').onclick=e=>{const k=e.target.dataset.k;if(!k)return;$('eKlant').value=k;kSplits();const g=gemeentes().get(k);if(!$('eNaar').value.trim()&&g)$('eNaar').value=g;kTeken()};
-function bNieuw(){laadKeuze();M=null;vorig=null;meer=false;bTeken()}
-$('bS1').onclick=$('bS2').onclick=e=>{if('meer'in e.target.dataset){meer=true;return bTeken()}const k=e.target.dataset.s;if(!k)return;if(M?.s===k){M.kies=!M.kies;return bTeken()}if(!M&&$('eDoel').value.trim())vorig=$('eDoel').value;M={s:k,delen:SOORT[k].d&&M?.delen||[],werk:new Set(),wie:M?.wie||'',extra:'',reden:'',open:'',mat:M?.mat||[],matV:M?.matV||'',matO:false,matS:-1};if(!SOORT[k].d&&!SOORT[k].w)M.wie='';M.open='';if(SOORT[k].cat)M.delen=M.delen.filter(o=>o.cat?SOORT[k].cat.includes(o.cat):SOORT[k].o.includes(o.n));if(SOORT[k].enkel){if(!M.delen.some(o=>o.cat==='omv')){const o={cat:'omv',aantal:1};deelNaam(o);M.delen.push(o)}M.open='omv'}maakTekst();bTeken()};
+// Leest een omschrijving terug naar de knoppen. Lukt dat niet volledig (vrije tekst), dan blijft er niets aangeduid en blijft de tekst onaangeroerd.
+function leesKeuze(t){t=t.trim().replace(/\s+/g,' ');if(!t)return null;const k0=x=>x.toLowerCase(),vind=(L,x)=>L.find(y=>k0(y)===k0(x));
+  const N={s:'',delen:[],werk:new Set(),wie:'',extra:'',reden:'',open:'',mat:[],matV:'',matO:false,matS:-1};let m;
+  if(m=t.match(/^(.*?) - Extra materiaal: (.+)$/i)){t=m[1];const los=[];for(const d of m[2].split(', ')){const q=d.match(/^(?:(\d+)x )?(.+)$/),o=keuze().mat.find(o=>o.t.length?o.t.some(y=>k0(o.p+y)===k0(q[2])):k0(o.n)===k0(q[2]));if(o)N.mat.push({n:o.t.length?o.p+o.t.find(y=>k0(o.p+y)===k0(q[2])):o.n,s:o.n,a:+q[1]||1});else los.push(d)}N.matV=los.join(', ')}
+  if(m=t.match(/^(.*?) \(\+(\S+)(?: ([^()]*))?\)$/)){if(!EXTRA.includes(m[2]))return null;t=m[1];N.extra=m[2];N.reden=m[3]||''}
+  if(m=t.match(/^(.*?) \(met ([^()]+)\)$/i)){t=m[1];N.wie=m[2]}
+  if(m=t.match(/^(installatie|vervanging)(?: (.+))?$/i)){const verv=/^v/i.test(m[1]);N.s=verv?'Vervanging':/\(enkel omv\)/i.test(t)?'Enkel omv':'Installatie';const c=SOORT[N.s];
+    for(const d of m[2]?m[2].split(verv?' + ':' - '):[]){const q=d.match(/^(?:(\d+)x )?(.+?)( \(enkel omv\))?( \(1\/2\))?$/i);if(!q||q[1]&&q[4]||!!q[3]!==(N.s==='Enkel omv'&&!vind(ONDER,q[2])))return null;
+      if(/[()]|-$/.test(q[2]))return null;const n=q[2],o={aantal:q[4]?.5:+q[1]||1},vast=vind(ONDER,n);let b;const na=(L,w)=>Object.keys(L).find(y=>k0(w)===k0(y)||k0(w).startsWith(k0(y)+' ')),zet=(L,r)=>{const y=vind(L,r);if(y)o.type=y;else if(r)o.vrij=r};
+      if(vast)o.n=vast;
+      else if(b=n.match(/^batt\.?(?: (.*))?$/i)){o.cat='bat';let r=b[1]||'';const k=na(BATM,r);if(k){o.merk=k;r=r.slice(k.length).trim()}r=r.replace(/\s*kwh$/i,'');zet(k?BATM[k]:[],r)}
+      else if(/^laadpaal\b/i.test(n)||vind(LPN,n)){o.cat='lp';zet(LPN,vind(LPN,n)||n.replace(/^laadpaal\s*/i,''))}
+      else{o.cat='omv';const k=na(OMV,n);if(k){o.merk=k;zet(OMV[k],n.slice(k.length).trim())}else if(k0(n)!=='omvormer'){delete o.cat;o.n=n}}
+      if(o.cat){deelNaam(o);if(k0(o.n)!==k0(n))o.n=n}
+      N.delen.push(o)}
+    return N}
+  for(const k in SOORT){const c=SOORT[k];if(c.d)continue;if(k0(t)===k0(k)){N.s=k;return N}
+    if(c.w&&k0(t).startsWith(k0(c.v))){const W=t.slice(c.v.length).split(' + ').map(d=>vind(c.w,d));if(W.every(Boolean)){N.s=k;W.forEach(w=>N.werk.add(w));return N}}}
+  return null}
+// Alleen overnemen als de knoppen precies dezelfde tekst opleveren (volgorde en hoofdletters mogen verschillen), zodat er nooit iets verdwijnt.
+function herken(t){const N=leesKeuze(t);if(!N)return null;const oud=M,z=x=>x.toLowerCase().split(/[\s+-]+/).filter(Boolean).sort().join(' ');M=N;const gelijk=z(tekstVan())===z(t);M=oud;if(!gelijk)return null;N.laatst=t;N.oud=true;return N}
+function bNieuw(){laadKeuze();M=herken($('eDoel').value);vorig=null;meer=false;bTeken()}
+$('bS1').onclick=$('bS2').onclick=e=>{if('meer'in e.target.dataset){meer=true;return bTeken()}const k=e.target.dataset.s;if(!k)return;if(M?.s===k){M.kies=!M.kies;return bTeken()}if((!M||M.oud)&&$('eDoel').value.trim())vorig=$('eDoel').value;M={laatst:$('eDoel').value,s:k,delen:SOORT[k].d&&M?.delen||[],werk:new Set(),wie:M?.wie||'',extra:'',reden:'',open:'',mat:M?.mat||[],matV:M?.matV||'',matO:false,matS:-1};if(!SOORT[k].d&&!SOORT[k].w)M.wie='';M.open='';if(SOORT[k].cat)M.delen=M.delen.filter(o=>o.cat?SOORT[k].cat.includes(o.cat):SOORT[k].o.includes(o.n));if(SOORT[k].enkel){if(!M.delen.some(o=>o.cat==='omv')){const o={cat:'omv',aantal:1};deelNaam(o);M.delen.push(o)}M.open='omv'}maakTekst();bTeken()};
 $('bTerug').onclick=()=>{$('eDoel').value=vorig;bNieuw()};
 $('bD').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,D=M.delen;
   if(x.cat||'klaar'in x)M.merken=false;if('matopen'in x){M.matO=!M.matO;M.matS=-1}else if('matklaar'in x)M.matS=-1;
@@ -592,7 +615,7 @@ $('bD').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.da
   else if(x.plus)D[x.plus].aantal=D[x.plus].aantal<1?1:D[x.plus].aantal+1;else if(x.min)D[x.min].aantal=D[x.min].aantal>1?D[x.min].aantal-1:.5;else if(x.uit){if(D[x.uit].cat===M.open)M.open='';D.splice(x.uit,1)}maakTekst();bTeken()};
 $('bD').onchange=e=>{const t=e.target,v=t.value;if(t.id==='bEx'){M.extra=v;if(!v)M.reden=''}else return;maakTekst();bTeken()};
 $('bD').oninput=e=>{if(e.target.id==='bVrij'){const o=M.delen.find(d=>d.cat===M.open);o.vrij=e.target.value;o.type='';deelNaam(o);$('bD').querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',false));$('bD').querySelector(`[data-naam="${M.delen.indexOf(o)}"]`).textContent=o.n}else if(e.target.id==='bMat')M.matV=e.target.value.trim();else if(e.target.id==='bRe')M.reden=e.target.value.trim();else if(e.target.id==='bWie')M.wie=e.target.value.trim();else return;maakTekst()};
-function openRit(d,id){const r=id?dagen.get(d)?.ritten.find(r=>r.id===id):{};if(!r)return;edit={d,id};$('eT').textContent=id?'Opdracht aanpassen':'Opdracht toevoegen';$('eWeg').hidden=!id;$('eWeg').textContent='Verwijderen';$('eOg').innerHTML=opts('Nog toe te wijzen');$('eDatum').value=d;for(const k in EV)$(k).value=r[EV[k]]??'';if(!id&&ogKeus&&ogKeus!=='?')$('eOg').value=ogKeus;bNieuw();kSplits();kTeken();$('eRit').open=!id;$('eRs').textContent=id?`${dagNaam(d)}${r.start?', '+r.start:''}, ${plaats(r.naar)||'geen adres'}, ${r.km||0} km`:'datum, adres, tijden en kilometers';$('dRit').showModal();$('dRit').scrollTop=0}
+function openRit(d,id){const r=id?dagen.get(d)?.ritten.find(r=>r.id===id):{};if(!r)return;edit={d,id};$('eT').textContent=id?'Opdracht aanpassen':'Opdracht toevoegen';$('eWeg').hidden=!id;$('eWeg').textContent='Verwijderen';$('eOg').innerHTML=opts('Nog toe te wijzen');$('eDatum').value=d;for(const k in EV)$(k).value=r[EV[k]]??'';if(!id&&ogKeus&&ogKeus!=='?')$('eOg').value=ogKeus;bNieuw();kSplits();kTeken();$('eRit').open=!id;$('eRs').textContent=id?`${dagNaam(d)}${r.start?', '+r.start:''}, ${plaats(r.naar)||'geen adres'}, ${r.km||0} km`:'datum, adres, tijden en kilometers';$('dRit').showModal();$('eT').tabIndex=-1;$('eT').style.outline='none';$('eT').focus();$('dRit').scrollTop=0}
 const zonder=(d,id)=>{const o=dagen.get(d);return{datum:d,ritten:(o?.ritten||[]).filter(r=>r.id!==id)}};
 $('fRit').onsubmit=async e=>{e.preventDefault();if(!mag())return;const{d,id}=edit,nd=$('eDatum').value,o=id?dagen.get(d)?.ritten.find(r=>r.id===id)||{}:{};const r={nota:'',...o,bewerkt:true};
   for(const k in EV){const v=$(k).value.trim();r[EV[k]]=$(k).type==='number'?(v===''?(k==='eStop'?null:0):+v):v}
