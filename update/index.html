@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:;script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';connect-src 'none'">
 <style>@font-face{font-family:Barlow;font-weight:400;src:url(barlow-400.woff2)}@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2)}@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2)}@font-face{font-family:Barlow;font-weight:700;src:url(barlow-700.woff2)}@font-face{font-family:Barlow;font-weight:800;src:url(barlow-800.woff2)}</style>
+<script src="synchroon.js"></script>
 <script src="brug.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#141415);--ink:light-dark(#1b1a1b,#f1f0f0);--soft:light-dark(#5f5d5e,#b3b0b1);--line:light-dark(#dcdcdb,#3a393a);--top:#c5c7c4;--opt:#000;--acc:#6d1a2d;--opa:#fff;--fill:light-dark(#f1f1f0,#262526);--green:light-dark(#d5f0cf,#1f4426);--gink:light-dark(#0f5a24,#a9e8b4);--red:light-dark(#b3261e,#ff9d92);--oranje:light-dark(#fff1d5,#43310f);--oink:light-dark(#5a3c05,#f3d08e)}
@@ -111,6 +112,9 @@ header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:n
   <h2>Driversnote</h2>
   <p class="hint">De app bewaart al je zakelijke ritten. Bij het openen komen nieuwe ritten erbij en worden de laatste 14 dagen nagekeken op wijzigingen, en één keer per week alle ritten. Wat je hier zelf aanpaste, blijft staan. Klantnaam en omschrijving vul je hier in de app in. De app wijzigt niets in Driversnote.</p>
   <div class="row"><button id="syncOud">Alle ritten nu nakijken</button><button id="btnIn">Excel of CSV inladen</button><button id="dnLog"></button></div>
+  <div id="syBlok" class="g"><h2 style="margin-top:14px">Synchroniseren</h2><p class="hint" id="syU"></p>
+    <form id="syF" class="g" hidden><div id="syH" class="g"><label>Privémap op GitHub<input id="syM" autocomplete="off" autocapitalize="off" spellcheck="false" value="Faysalett/mijn-opdrachten-gegevens"></label><label>Sleutel van GitHub<input id="syT" type="password" autocomplete="off" placeholder="github_pat_…"></label></div><label>Wachtwoord<input id="syW" type="password" autocomplete="off"></label><label id="syW2L" hidden>Herhaal het wachtwoord<input id="syW2" type="password" autocomplete="off"></label><p id="syE" role="alert" style="color:var(--red);font-weight:600" hidden></p><div class="row"><button class="p" id="syOk">Koppelen</button><button type="button" id="sySt" hidden>Annuleren</button></div></form>
+    <div id="syA" class="g" hidden><p id="syS" role="status" style="font-weight:600"></p><div class="row"><button id="syNu">Nu synchroniseren</button><button id="syL">Ander toestel koppelen</button><button id="syO">Ontkoppelen</button></div><label id="syLL" hidden>Koppellink<textarea id="syLT" rows="3" readonly></textarea></label></div></div>
   <div id="rkBlok" class="g"><h2 style="margin-top:14px">Reservekopie</h2><p class="hint">De app maakt elke dag zelf een kopie in Downloads, map Mijn opdrachten › Automatisch. Staat de back-up van Google aan op je tablet, dan komt er ook een kopie in je Google-account. Voor OneDrive tik je op Zelf een kopie maken en kies je OneDrive. Tarieven en ritten staan leesbaar in de kopie, je gevoelige info blijft versleuteld.</p><p id="rkA" role="status" style="font-weight:600"></p><p id="rkS"></p><div class="row"><button id="rkMaak">Zelf een kopie maken</button><button id="rkTerug">Kopie terugzetten</button></div><div id="rkZeker" class="g" role="alert" hidden><p id="rkV"></p><div class="row"><button class="p" id="rkJa">Vervangen</button><button id="rkNee">Annuleren</button></div></div><input type="file" id="rkF" accept=".json,application/json" hidden></div>
   <h2 style="margin-top:14px">Rekenregels</h2>
   <label>Zo herken ik het magazijn<input id="iMag"></label>
@@ -727,6 +731,27 @@ async function haal(alles){
   }catch(e){dnKnop();const f=FOUT[e?.code]?[FOUT[e.code][0],FOUT[e.code][1]+(e.message?' Melding: '+e.message:'')]:['Ophalen lukte niet','Je bestaande gegevens blijven staan. Probeer het straks opnieuw.'+(e?.message?' Melding: '+e.message:'')];
     $('kT').textContent=f[0];$('kP').textContent=f[1];kLogin=e?.code==='login'||e?.code==='aanmelden';$('kNu').textContent=kLogin?'Inloggen bij Driversnote':'Opnieuw proberen';$('koppel').hidden=false}
   finally{bezig=false;$('btnSync').disabled=$('syncOud').disabled=false;stand()}}
+/* synchroniseren */
+{const S=window.synchroon,g=$;let hoe='koppel',linkT='';
+const wn=t=>new Date(t).toLocaleString('nl-BE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const fo=t=>{g('syE').textContent=t||'';g('syE').hidden=!t};
+function teksten(){const aan=S?.aan();g('syF').hidden=!S||(aan&&hoe!=='link');g('syA').hidden=!aan;g('syH').hidden=hoe!=='koppel';g('sySt').hidden=hoe!=='link';g('syOk').textContent=hoe==='link'?'Link maken':'Koppelen';
+  g('syU').textContent=!S?'Installeer de nieuwste APK om te synchroniseren.':hoe==='link'&&aan?'Geef je synchronisatiewachtwoord in. Je krijgt dan een link voor je andere toestel. Daar geef je hetzelfde wachtwoord in.':hoe==='vanlink'&&!aan?'Geef je synchronisatiewachtwoord in om dit toestel te koppelen.':aan?'Wijzigingen gaan versleuteld naar je privémap '+S.map()+' en komen vanzelf op je andere toestel.':'Houd de tablet en de webversie gelijk via een eigen privémap op GitHub. Alles wordt versleuteld met een wachtwoord dat enkel jij kent. Bewaar het goed: niemand kan het voor je terughalen.';
+  if(aan)g('syS').textContent=S.stand.fout||(S.stand.bezig&&!S.stand.om?'Bezig met synchroniseren…':S.stand.om?'Alles gelijk op '+wn(S.stand.om)+'.':'');g('syS').style.color=S?.stand.fout?'var(--red)':'';window.synGewijzigd?.()}
+if(S){S.vrij=()=>klaar&&!bezig&&!demo&&!document.querySelector('dialog[open]')&&!vuil&&!ogVuil&&!tVuil&&!K?.vuil.size&&!K?.weg.size&&!(typeof sl!=='undefined'&&sl)&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#gev'));
+  addEventListener('synchroon',teksten);S.klaar().then(teksten);
+  const m=location.hash.match(/^#koppel=([\w-]+)$/);if(m){linkT=m[1];hoe='vanlink';history.replaceState(null,'',location.pathname);S.klaar().then(()=>{if(S.aan()){hoe='koppel';linkT='';meld('Dit toestel is al gekoppeld.');teksten()}})}
+  g('syF').onsubmit=async e=>{e.preventDefault();if(g('syOk').disabled)return;const ww=g('syW').value;fo('');if(!ww)return fo('Vul je wachtwoord in.');g('syOk').disabled=true;g('syOk').textContent='Even geduld…';
+    try{if(hoe==='link'){g('syLT').value=await S.link('https://faysalett.github.io/mijn-opdrachten/',ww);g('syLL').hidden=false;hoe='koppel';g('syW').value='';let ok=false;g('syLT').focus();g('syLT').select();try{ok=document.execCommand('copy')}catch{}meld(ok?'Link gekopieerd. Open hem op je andere toestel.':'Kopieer de link hieronder.')}
+      else{const u=hoe==='vanlink'?await S.vanLink(linkT,ww):await S.koppel(g('syM').value,g('syT').value,ww,g('syW2L').hidden?undefined:g('syW2').value);
+        if(u==='nieuw'){g('syW2L').hidden=false;g('syW2').focus();fo('De map is nog leeg. Herhaal je wachtwoord om te starten.')}
+        else{g('syW').value=g('syW2').value=g('syT').value='';g('syW2L').hidden=true;hoe='koppel';linkT='';document.activeElement?.blur();meld('Gekoppeld. De gegevens worden nu gelijk gezet.');teksten();S.nu()}}}
+    catch(x){fo(x?.code?x.message:'Dat lukte niet: '+(x?.message||'onbekende fout'))}finally{g('syOk').disabled=false;teksten()}};
+  g('sySt').onclick=()=>{hoe='koppel';g('syW').value='';fo('');teksten()};
+  g('syNu').onclick=async()=>{document.activeElement?.blur();const ok=await S.nu();meld(ok?'Alles is gelijk.':S.stand.fout||'Rond eerst af waar je mee bezig bent.')};
+  g('syL').onclick=()=>{hoe='link';g('syLL').hidden=true;fo('');teksten();g('syW').focus()};
+  g('syO').onclick=async()=>{const b=g('syO');if(b.textContent==='Ontkoppelen'){b.textContent='Zeker ontkoppelen?';setTimeout(()=>b.textContent='Ontkoppelen',5000);return}b.textContent='Ontkoppelen';g('syLL').hidden=true;g('syLT').value='';await S.ontkoppel();if(S.web){await S.wis();location.reload()}else meld('Ontkoppeld. Je gegevens op de tablet blijven staan.')}}
+g('syBlok').addEventListener('input',e=>e.stopPropagation());teksten()}
 async function dnIn(){if(demo)return meld('Stop eerst het voorbeeld.');if(!mag())return;$('kNu').disabled=$('dnLog').disabled=true;meld('Log in via je browser en kom daarna terug.',true);
   try{await toestel.login();meld('');$('koppel').hidden=true;dnKnop();await haal()}catch(e){meld('');const f=FOUT[e?.code]||FOUT.aanmelden;$('kT').textContent=f[0];$('kP').textContent=f[1]+(e?.message?' Melding: '+e.message:'');kLogin=true;$('kNu').textContent='Inloggen bij Driversnote';$('koppel').hidden=false}
   finally{$('kNu').disabled=$('dnLog').disabled=false}}

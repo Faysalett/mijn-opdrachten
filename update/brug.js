@@ -8,7 +8,8 @@ const vraag=(f,...a)=>new Promise((ok,nee)=>{const id='v'+ ++nr;open.set(id,[ok,
 const ruw=T.alles();let stuk=!ruw;const doc=new Map(Object.entries(ruw?JSON.parse(ruw):{}));
 const kloon=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),luister=new Set();let tl;
 const seintje=()=>{clearTimeout(tl);tl=setTimeout(()=>luister.forEach(f=>f()),60)};
-const schrijf=(pad,data)=>{const f=T.zet(pad,data===null?null:JSON.stringify(data));if(f)throw new Error(f);data===null?doc.delete(pad):doc.set(pad,kloon(data));seintje();if(pad!=='instellingen/sync')autoStraks()};
+const schrijf=(pad,data)=>{const f=T.zet(pad,data===null?null:JSON.stringify(data));if(f)throw new Error(f);data===null?doc.delete(pad):doc.set(pad,kloon(data));seintje();if(pad!=='instellingen/sync')autoStraks();syn?.gewijzigd(pad)};
+let syn=null;
 /* automatische kopie: een minuut na de laatste wijziging, bij het verlaten van de app en minstens een keer per dag */
 let autoT,autoVuil=false,autoNu=null;const autoStraks=()=>{autoVuil=true;clearTimeout(autoT);autoT=setTimeout(()=>auto(),6e4)};
 const dagNu=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),inhoud=d=>JSON.stringify({soort:'mijn-opdrachten',v:1,om:d.toISOString(),doc:Object.fromEntries(doc)});
@@ -76,6 +77,12 @@ const SOORT={pdf:'application/pdf',csv:'text/csv',json:'application/json'};
 const b64=b=>new Promise((ok,nee)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>nee(r.error);r.readAsDataURL(b)});
 const bewaar=async(filename,data,deel=false)=>{await vraag('bewaar',filename,SOORT[filename.split('.').pop()]||'application/octet-stream',await b64(data instanceof Blob?data:new Blob([data])),deel)};
 const downloads={save:({filename,data})=>bewaar(filename,data)};
+/* gelijk lopen met de webversie; vraagt APK 2.0 */
+if(T.geheimVan&&!stuk&&window.maakSynchroon){
+  syn=window.synchroon=maakSynchroon({doc,lees:synOpslag.lees,zet:synOpslag.zet,
+    pas:async L=>{for(const[p,d]of L){const f=T.zet(p,d===null?null:JSON.stringify(d));if(f)throw new Error(f);d===null?doc.delete(p):doc.set(p,kloon(d))}clearTimeout(tl);luister.forEach(f=>f());autoStraks()},
+    leesGeheim:async()=>{try{return JSON.parse(T.geheimVan('github')||'null')}catch{return null}},zetGeheim:async a=>{const f=T.zetGeheimVan('github',a?JSON.stringify(a):'');if(f)throw new Error(f)},
+    http:async(m,pad,token,body)=>JSON.parse(await vraag('http',m,'https://api.github.com'+pad,JSON.stringify({Accept:'application/vnd.github+json',Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json'}:{})}),body?JSON.stringify(body):null))})}
 window.claude={use:async n=>({db:stuk?null:db,mcp,downloads})[n]};
 
 /* reservekopie */

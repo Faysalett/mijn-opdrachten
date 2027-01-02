@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn opdrachten</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:;script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';connect-src https://api.github.com;form-action 'none';base-uri 'none'">
+<style>@font-face{font-family:Barlow;font-weight:400;src:url(barlow-400.woff2)}@font-face{font-family:Barlow;font-weight:500;src:url(barlow-500.woff2)}@font-face{font-family:Barlow;font-weight:600;src:url(barlow-600.woff2)}@font-face{font-family:Barlow;font-weight:700;src:url(barlow-700.woff2)}@font-face{font-family:Barlow;font-weight:800;src:url(barlow-800.woff2)}</style>
+<script src="synchroon.js?v=24"></script>
+<script src="brugweb.js?v=24"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141415);--ink:light-dark(#1b1a1b,#f1f0f0);--soft:light-dark(#5f5d5e,#b3b0b1);--line:light-dark(#dcdcdb,#3a393a);--top:#c5c7c4;--opt:#000;--acc:#6d1a2d;--opa:#fff;--fill:light-dark(#f1f1f0,#262526);--green:light-dark(#d5f0cf,#1f4426);--gink:light-dark(#0f5a24,#a9e8b4);--red:light-dark(#b3261e,#ff9d92);--oranje:light-dark(#fff1d5,#43310f);--oink:light-dark(#5a3c05,#f3d08e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,7.4vw,38px);line-height:1.05;font-weight:800}h2{font-size:24px;line-height:1.1;font-weight:800}
+.w{max-width:860px;margin:auto;padding-inline:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;font-weight:700;background:var(--fill);cursor:pointer}
+button.p{background:var(--acc);color:var(--opa)}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select,label>textarea{margin-top:4px;font-weight:400;font-size:16px}
+:focus-visible{outline:3px solid light-dark(#0a5cff,#8db4ff);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>label{flex:1 1 140px}.g{display:grid;gap:14px}
+.hint{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:var(--opt);padding:20px 0 0}
+header .t{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header #btnSync,header #btnVol{flex:none}header #btnVol{line-height:0;padding-inline:11px}@media(max-width:759px){header #btnVol{display:none}}#oLijst{grid-template-columns:repeat(2,minmax(0,1fr))}header #ogKn{flex:1;min-width:44px;background:none;color:var(--opt);padding:0;text-align:left;line-height:0;cursor:default;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}#ogKn svg{visibility:hidden}#ogKn.open svg{visibility:visible}
+header button{background:var(--acc);color:var(--opa);white-space:nowrap;padding-inline:13px}
+.per{display:flex;align-items:center;gap:8px;margin-top:14px}.per b{flex:1;text-align:center;font-size:18px}
+.per button{background:#0000;color:var(--opt);font-size:24px;width:44px;padding:0}
+#soort{display:flex;gap:4px;margin-top:14px;background:#ffffff66;border-radius:10px;padding:3px;max-width:460px}#soort button{flex:1;background:none;color:var(--opt);padding:6px 4px;white-space:nowrap}#soort button[aria-pressed=true]{background:var(--acc);color:var(--opa)}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.sum b{display:block;font-size:30px;line-height:1.05;font-weight:800}.sum span{font-size:14px}
+#bars{display:flex;align-items:flex-end;gap:3px;height:128px;margin-top:14px}
+#bars button{flex:1;height:100%;min-height:0;padding:0;background:none;color:var(--opt);border-radius:0;display:flex;flex-direction:column;justify-content:flex-end;font-size:13px;font-weight:600}
+#bars i{display:block;background:var(--opt);border-radius:3px 3px 0 0;min-height:2px}#bars i.z{opacity:.25}
+#bars span{background:var(--bg);color:var(--ink);padding:5px 0 3px}
+@media(max-width:759px){#bars.k-m{gap:1px}#bars.k-m button:nth-child(even) span{visibility:hidden}#bars.k-m span{background:none;white-space:nowrap;width:22px;margin-inline:-6px;align-self:center}.sum b{font-size:clamp(22px,6.6vw,30px)}}
+#demo,#msg{padding:10px 16px;text-align:center;font-weight:600;background:var(--fill)}
+</style>
+<header id="kop"><div class="w">
+  <div class="t"><h1 id="titel">Mijn opdrachten</h1><button id="ogKn" aria-label="Opdrachtgever kiezen"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg></button><button id="btnVol" aria-label="Volledig scherm" title="Volledig scherm" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="btnSync">Vernieuwen</button></div>
+  <p id="stand" style="font-weight:600;font-size:15px;margin-top:4px" role="status"></p>
+  <div id="over">
+  <div id="soort" role="group" aria-label="Weergave"><button data-k="w">Week</button><button data-k="m">Maand</button><button data-k="j">Jaar</button><button data-k="a">Alles</button></div>
+  <div class="per"><button id="prev" aria-label="Vorige periode">‹</button><b id="perTxt"></b><button id="next" aria-label="Volgende periode">›</button></div>
+  <dl id="ovz" aria-label="Aansluitingen" hidden></dl>
+  <div class="sum"><div><b id="sU">0u00</b><span>reistijd</span></div><div><b id="sK">0</b><span>kilometer</span></div></div>
+  </div></div>
+  <div class="w" id="barw" style="background:linear-gradient(#0000 calc(100% - 28px),var(--bg) 0);max-width:none;padding:0"><div class="w"><div id="bars"></div></div></div>
+</header>
+<div id="demo" hidden>Voorbeeldgegevens, niets wordt bewaard. <button id="demoUit">Stoppen</button></div>
+<div id="msg" role="status" hidden></div>
+<div id="koppel" hidden style="background:var(--fill)"><div class="w g" style="padding-block:16px;gap:10px"><h2 id="kT"></h2><p id="kP"></p><div class="row"><button class="p" id="kNu">Opnieuw proberen</button></div></div></div>
+<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+
+<style>
+main{padding-top:18px}
+#aanv{width:100%;text-align:left;background:light-dark(#ffe6e2,#4a1d18);color:light-dark(#8c1d13,#ffc9c1);margin-bottom:18px;padding:12px 16px}
+.find{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.day{margin-top:26px;scroll-margin-top:12px}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:3px solid var(--ink);padding-bottom:6px}
+.dh h3{font-size:19px;font-weight:800}.dh b{white-space:nowrap;flex:none}
+.rit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 14px;width:100%;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400;align-items:start}
+.rit.in,.rit.dnv{background:var(--green);color:var(--gink);padding-inline:8px;border-radius:6px;margin-top:4px}.rit.dnv{background:var(--oranje);color:var(--oink)}
+.rit strong{display:block;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.rit small{display:block;font-size:14px;margin-top:1px}.rit .d{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.lijn{list-style:none;margin:0;padding:0}.lijn li{position:relative;padding-left:13px}.lijn li::before{content:'–';position:absolute;left:0}.kopje{display:block;font-weight:700}
+.rit .tag{font-size:13px;color:var(--soft);grid-column:1/3}.rit.in .tag,.rit.dnv .tag{color:inherit}.rit .no{color:var(--red);font-weight:600}
+.wijs{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px}.wijs button{padding:6px 12px;font-size:15px}
+.leeg{padding:34px 0;display:grid;gap:14px;max-width:34em}.leeg ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
+</style>
+<style>
+.per small{display:block;font-size:15px;font-weight:500}
+#ovz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px;margin:12px 0 0;padding-bottom:12px;border-bottom:1.5px solid #0005}#ovz:not([hidden])+.sum{margin-top:12px}#ovz div{display:flex;flex-direction:column}#ovz dd{margin:0;font-size:22px;font-weight:800;line-height:1.1}#ovz dt{font-size:13px}
+@media(min-width:760px){#ovz{grid-template-columns:repeat(8,minmax(0,1fr))}#ovz dd{font-size:28px}#ovz dt{font-size:15px}}
+/* compacte, gecentreerde kop */
+header{padding-top:12px}header h1{font-size:clamp(20px,5.7vw,34px);white-space:nowrap}#stand{margin-top:0!important;font-size:14px!important}
+#soort{margin:8px auto 14px}#soort button{min-height:38px}.per{margin:2px auto 0;max-width:460px}.per b{font-size:17px;line-height:1.2}.per small{font-size:14px}
+#ovz{display:flex;justify-content:space-evenly;margin:16px -8px 0;padding-bottom:8px;text-align:center}#ovz[hidden]+.sum{margin-top:16px}#ovz div{flex:none;min-width:0}#ovz dd{font-size:var(--g,20px);letter-spacing:-.03em;line-height:1.05;white-space:nowrap}#ovz dt{font-size:var(--n,12px);line-height:1.2;white-space:nowrap}#ovz .lang{display:none}
+.sum,#ovz:not([hidden])+.sum{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 28px;margin-top:6px}.sum div{display:flex;align-items:baseline;gap:6px}.sum b{font-size:22px}.sum span{font-size:14px}
+#bars{height:104px;margin-top:22px}
+@media(min-width:760px){#ovz .lang{display:inline}#ovz .kort{display:none}#ovz{justify-content:center;gap:30px;margin-inline:0}header .sum span{font-size:15px}header .sum b{font-size:27px}}
+@media(min-width:1240px){body .w{max-width:none;padding-inline:40px}body #v-inst{max-width:1240px}}@media(min-width:1500px){body #lijst{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:2100px){body #lijst{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<main class="w">
+<section id="v-lijst">
+  <button id="aanv" hidden></button>
+  <div class="find" id="find" hidden><input id="zoek" type="search" placeholder="Zoek in alles" aria-label="Zoek klant, gemeente of werk"><select id="fOg" aria-label="Opdrachtgever"></select></div>
+  <div id="lijst"></div>
+</section>
+
+<style>
+</style>
+<section id="v-rapport" hidden class="g">
+  <div class="row"><label id="rOgL" hidden>Opdrachtgever<select id="rOg"></select></label><label id="rSw" hidden>Opmaak<select id="rS"><option value="k">Per klant</option><option value="r">Per rit</option></select></label><label>Maand<input type="month" id="rM"></label><label>Periode<select id="rP"><option value="1">1 t.e.m. 15</option><option value="2">16 t.e.m. einde maand</option><option value="m">Hele maand</option><option value="v">Zelf kiezen</option><option value="a">Alles</option></select></label></div>
+  <div class="row" id="rVrij" hidden><label>Van<input type="date" id="rVan"></label><label>Tot en met<input type="date" id="rTot"></label></div>
+  <div class="row"><label>Specifieke opdracht (optioneel)<input id="rQ" type="search" placeholder="Bv. klantnaam, gemeente of laadpaal"></label></div>
+  <div class="row"><button class="p" id="pdf">PDF maken</button></div>
+  <p class="hint" id="rNo" hidden></p>
+  <p id="rTel" role="status"></p>
+</section>
+
+<section id="v-inst" hidden class="g">
+  <div id="volBlok" class="g" hidden><h2>Scherm</h2><label class="ck"><input type="checkbox" id="volAan">Volledig scherm bij het openen</label><p class="hint">Een browser laat dit pas toe na een tik. Bij je eerste tik vult de app dus het hele scherm. Met Esc of de terugknop ga je eruit.</p></div>
+  <p class="hint">Je ritten komen uit Driversnote via de tablet. Klantnamen, omschrijvingen en instellingen kun je hier ook aanpassen.</p>
+  <div hidden><button id="syncOud"></button><button id="btnIn"></button></div>
+  <div id="syBlok" class="g"><h2 style="margin-top:14px">Synchroniseren</h2><p class="hint" id="syU"></p>
+    <form id="syF" class="g" hidden><div id="syH" class="g"><label>Privémap op GitHub<input id="syM" autocomplete="off" autocapitalize="off" spellcheck="false" value="Faysalett/mijn-opdrachten-gegevens"></label><label>Sleutel van GitHub<input id="syT" type="password" autocomplete="off" placeholder="github_pat_…"></label></div><label>Wachtwoord<input id="syW" type="password" autocomplete="off"></label><label id="syW2L" hidden>Herhaal het wachtwoord<input id="syW2" type="password" autocomplete="off"></label><p id="syE" role="alert" style="color:var(--red);font-weight:600" hidden></p><div class="row"><button class="p" id="syOk">Koppelen</button><button type="button" id="sySt" hidden>Annuleren</button></div></form>
+    <div id="syA" class="g" hidden><p id="syS" role="status" style="font-weight:600"></p><div class="row"><button id="syNu">Nu synchroniseren</button><button id="syL">Ander toestel koppelen</button><button id="syO">Ontkoppelen</button></div><label id="syLL" hidden>Koppellink<textarea id="syLT" rows="3" readonly></textarea></label></div></div>
+  <h2 style="margin-top:14px">Rekenregels</h2>
+  <label>Zo herken ik het magazijn<input id="iMag"></label>
+  <label>Vaste kilometers voor de eerste rit naar het magazijn<input id="iKm" type="number" min="0" inputmode="numeric"></label>
+  <p class="hint">Je eerste magazijnstop van de dag telt niet mee als werktijd, latere wel. Kilometers gaan per rit naar boven. Extra tijd bij een installatie, zoals “+1u” of “+45min”, telt wel mee.</p>
+  <div class="row"><button class="p" id="iSave">Instellingen bewaren</button></div>
+  <div class="row" style="margin-top:18px;border-top:1px solid var(--line);padding-top:18px"><button id="gKnop" aria-expanded="false" aria-controls="gev">Geavanceerde instellingen</button></div>
+  <div id="gev" class="g" hidden>
+    <form id="gCode" class="g">
+      <h2 id="gT"></h2><p id="gU" class="hint"></p>
+      <label><span id="gL1">Code</span><input id="gc1" type="password" autocomplete="off" required></label>
+      <label id="gW2" hidden>Herhaal de code<input id="gc2" type="password" autocomplete="off"></label>
+      <p id="gF" role="alert" style="color:var(--red);font-weight:600" hidden></p>
+      <div class="row"><button class="p" id="gOk"></button><button type="button" id="gStop" hidden>Annuleren</button><button type="button" id="gWis" hidden>Code vergeten</button></div>
+    </form>
+    <div id="gOpen" class="g" hidden>
+  <h2>Opdrachtgevers</h2>
+  <p class="hint">Komt een herkenningswoord voor in het doel, de notitie of het adres, dan wijst de app de rit vanzelf toe.</p>
+  <div id="ogs" class="g"></div>
+  <div class="row"><button class="p" id="ogSave">Opdrachtgevers bewaren</button><button id="ogPlus">Opdrachtgever toevoegen</button></div>
+      <h2 style="margin-top:14px">Tarieven Mr Solar</h2><p class="hint">In euro. Voor de bedragen in het werkoverzicht per klant. Wijzig je een tarief, dan houden opdrachten van voor de gekozen datum hun oude tarief.</p>
+      <div id="tar" class="row"></div>
+      <label id="tVanL" style="max-width:280px">Nieuwe tarieven gelden vanaf<input type="date" id="tVan"></label><p class="hint" id="tOud" hidden></p>
+      <div class="row"><button class="p" id="tSave">Tarieven bewaren</button></div>
+      <h2 style="margin-top:14px">Keuzelijsten</h2><p class="hint">Dit zijn de knoppen die je ziet bij het openen van een rit. Houd een naam even vast en versleep die om de volgorde te veranderen. Tik op een naam om die te wijzigen, of op × om die weg te halen. Alles wordt meteen bewaard. Oude ritten en hun telling veranderen niet.</p>
+      <div id="kz" class="g"></div>
+      <h2 style="margin-top:14px">Gevoelige info</h2><p class="hint">Versleuteld met je code. Wijzigingen worden vanzelf bewaard. Na 5 minuten zonder gebruik gaat dit deel op slot.</p>
+      <p id="gS" role="status" style="font-weight:600;margin:0"></p>
+      <div id="gLijst" class="g"></div>
+      <div class="row"><button class="p" id="gPlus">Info toevoegen</button><button id="gDicht">Vergrendelen</button><button id="gNieuw">Code wijzigen</button></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:200px;background:none;min-height:50px}nav button[aria-current=page]{background:var(--acc);color:var(--opa)}
+#eRit{background:var(--fill);border-radius:8px;padding:4px 12px}#eRit[open]{padding-bottom:14px}#eRit summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600}
+.groot{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}#eKl{display:grid;grid-template-columns:minmax(150px,2fr) 3fr;gap:10px}@media(max-width:430px){#eKl{grid-template-columns:1fr}}.een>button::after{content:'▾';margin-left:7px;font-size:.85em}.groot button{min-height:52px;padding:6px 4px;font-size:15px;line-height:1.2}.groot button[aria-pressed=true]{background:var(--acc);color:var(--opa)}.verf{background:var(--fill);border-radius:10px;padding:12px;display:grid;gap:10px}.verf .chips button{background:var(--bg)}.verf .chips button[aria-pressed=true]{background:var(--acc);color:var(--opa)}.verf p{font-weight:600;font-size:15px}
+#kz .it{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#kz .it.sgat{opacity:.25}#kz .it.smee{position:fixed;left:0;top:0;z-index:50;pointer-events:none;outline:2px solid var(--ink,#111);box-shadow:0 8px 22px rgba(0,0,0,.3)}#kz details{background:var(--fill);border-radius:10px;padding:4px 14px}#kz details[open]{padding-bottom:14px}#kz summary{min-height:44px;padding:10px 0;font-weight:700;cursor:pointer}#kz .blok{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:10px}#kz h4{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}#kz .it{display:inline-flex;background:var(--bg);border-radius:8px;max-width:100%}#kz .it button{background:none;padding:8px 10px;font-size:15px;font-weight:600;overflow-wrap:anywhere;text-align:left}#kz .it button+button{padding-inline:6px 14px}#kz .it.nu{outline:2px solid var(--ink)}#kz form{display:flex;gap:8px}#kz details>form{margin-top:12px}#kz form input{flex:1}
+.mat{display:grid;gap:10px}#bMk{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font-size:16px}
+#bw{border:0;margin:0;padding:0;display:grid;gap:12px}#bw section{border:1.5px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:12px}#bw section.aan{border-color:var(--ink)}#bS1{grid-template-columns:repeat(3,minmax(0,1fr))}#bw h3{margin:0;font-size:17px;font-weight:800}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{padding:8px 13px;font-weight:600;font-size:15px}.chips button[aria-pressed=true]{background:var(--acc);color:var(--opa)}
+.deel{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}.deel b{flex:1;overflow-wrap:anywhere;font-size:15px}.deel .tal{min-width:38px;text-align:center;font-weight:700}.deel button{padding:4px 10px;min-width:44px;font-size:18px;flex:none;white-space:nowrap}.deel button[aria-pressed=true]{background:var(--acc);color:var(--opa)}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:90dvh;padding:20px;overflow:auto}dialog::backdrop{background:#000a}
+.vb{border-left:0;background:var(--fill);border-radius:8px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere}
+.og{display:grid;gap:10px;background:var(--fill);border-radius:10px;padding:14px}.ck{display:flex;gap:10px;align-items:center}.ck input{width:22px;min-height:22px;margin:0;flex:none}
+</style>
+<nav><button data-v="lijst" aria-current="page">Opdrachten</button><button data-v="rapport">Rapport</button><button data-v="inst">Instellingen</button></nav>
+
+<style>
+@media(min-width:760px){ /* tablet */
+  .w{max-width:1240px;padding-inline:28px}h1{font-size:40px}.sum b{font-size:42px}.sum span{font-size:16px}#bars{gap:6px}#soort{max-width:560px}
+  #lijst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;align-items:start}#lijst>:not(.day){grid-column:1/-1}
+  #ogs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav button{min-height:56px;font-size:18px}
+}
+#v-rapport{max-width:720px}
+</style>
+<dialog id="dIn"><div class="g">
+  <h2>Export inladen</h2><p id="inInfo"></p>
+  <label>Opdrachtgever voor dit bestand<select id="inOg"></select></label>
+  <details id="inMap"><summary style="font-weight:700;padding:8px 0;cursor:pointer">Kolommen nakijken</summary><div id="maps" class="g"></div></details>
+  <div id="inVb" class="vb"></div>
+  <div class="row"><button class="p" id="inOk">Inladen</button><button data-dicht>Annuleren</button></div>
+</div></dialog>
+<dialog id="dOg"><div class="g">
+  <form id="oCode" class="g"><h2>Vergrendeld</h2><p id="oUit">Geef je code in. Het is dezelfde code als bij Geavanceerde instellingen.</p><label id="oLab">Code<input id="oIn" type="password" autocomplete="off"></label><p id="oF" role="alert" style="color:var(--red);font-weight:600" hidden></p><div class="row"><button class="p" id="oOk">Openen</button><button type="button" data-dicht>Annuleren</button></div></form>
+  <div id="oKies" class="g" hidden><h2>Welke opdrachtgever?</h2><div class="groot" id="oLijst"></div><p class="hint">Na het vergrendelen toont de app enkel deze opdrachtgever. Bij het opnieuw openen staat Mr Solar weer ingesteld.</p><div class="row"><button class="p" id="oSlot">Vergrendelen</button><button data-dicht>Sluiten</button></div></div>
+</div></dialog>
+<dialog id="dRit"><form class="g" id="fRit">
+  <h2 id="eT">Opdracht</h2>
+  <div><div id="eKl"><label>Projectnummer (optioneel)<input id="eP" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="P001234"></label><label>Naam klant<input id="eN" autocomplete="off" placeholder="Naam"></label></div><input id="eKlant" type="hidden"><div class="chips" id="eK" style="margin-top:8px"></div></div>
+  <div id="bw">
+    <section id="bG1" aria-labelledby="bH1"><h3 id="bH1">Geplaatst of vervangen</h3><div class="groot" id="bS1"></div></section>
+    <section id="bG2" aria-labelledby="bH2"><h3 id="bH2">Ander werk</h3><div class="groot" id="bS2"></div></section>
+    <div id="bD" class="g" hidden></div>
+  </div>
+  <label>Omschrijving<textarea id="eDoel" rows="3"></textarea></label>
+  <div class="row"><button type="button" id="bTerug" hidden>Vorige tekst terugzetten</button></div>
+  <details id="eRit"><summary>Rit: <span id="eRs"></span></summary><div class="g" style="padding-top:10px">
+  <div class="row"><label>Datum<input type="date" id="eDatum" required></label><label>Vertrek<input type="time" id="eStart"></label></div>
+  <label id="eOgL">Opdrachtgever<select id="eOg"></select></label>
+  <div class="row"><label>Van<input id="eVan"></label><label>Naar<input id="eNaar"></label></div>
+  <div class="row"><label>Reistijd (min)<input id="eReis" type="number" min="0" inputmode="numeric"></label><label>Ter plaatse (min)<input id="eStop" type="number" min="0" inputmode="numeric"></label><label>Kilometer<input id="eKmr" type="number" min="0" step="any" inputmode="decimal"></label></div>
+  </div></details>
+  <div class="row"><button class="p" id="eOk">Bewaren</button><button type="button" data-dicht>Annuleren</button><button type="button" id="eWeg" style="color:var(--red)">Verwijderen</button></div>
+</form></dialog>
+
+<script>
+/* ---------- rekenlogica ---------- */
+const MAAND='januari februari maart april mei juni juli augustus september oktober november december'.split(' '),WD='zondag maandag dinsdag woensdag donderdag vrijdag zaterdag'.split(' ');
+const p2=n=>String(n).padStart(2,'0'),iso=(y,m,d)=>`${y}-${p2(m)}-${p2(d)}`,uur=m=>`${Math.floor(m/60)}u${p2(Math.round(m)%60)}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eind=(y,m)=>new Date(y,m,0).getDate(),woorden=s=>String(s||'').toLowerCase().split(',').map(x=>x.trim()).filter(Boolean);
+const dagNaam=d=>{const[y,m,g]=d.split('-').map(Number);return`${WD[new Date(y,m-1,g).getDay()]} ${g} ${MAAND[m-1]}`};
+const perTekst=(a,b)=>{const[y,m,d]=a.split('-').map(Number),[Y,M,D]=b.split('-').map(Number);return a===b?`${d} ${MAAND[m-1]} ${y}`:y===Y&&m===M?`${d} t.e.m. ${D} ${MAAND[m-1]} ${y}`:`${d} ${MAAND[m-1]}${y===Y?'':' '+y} t.e.m. ${D} ${MAAND[M-1]} ${Y}`};
+const plaats=a=>{const v=String(a||'').match(/^\s*(thuis|magazijn)\b/i);if(v)return v[1][0].toUpperCase()+v[1].slice(1).toLowerCase();const t=[...String(a||'').matchAll(/(?:^|[\s,])(?:B-?)?(\d{4})\s+([\p{L}'’\- ]+)/gu)].pop();return t?`${t[1]} ${t[2].trim()}`:String(a||'').trim().replace(/^(P\d+ - [^,]+),.*/,'$1')};
+let inst={opdrachtgevers:[],magazijn:'magazijn, lossen/laden',vasteKm:0};
+const MERK=/\b(omvormer|huawei|saj|enphase|fronius|sma|solaredge|growatt|goodwe|sungrow|deye|solis|SE\d{4}\w*)\b/i;
+// Toestellen die ooit in de eigen lijsten stonden, met hoe ze tellen. Weghalen uit een lijst verandert oude ritten dus niet.
+let eigenVan=null,eigenLijst=[];
+function eigen(d,soort){const t=inst.telnamen;if(t!==eigenVan){eigenVan=t;eigenLijst=Object.entries(t||{}).sort((a,b)=>b[0].length-a[0].length).map(([n,c])=>[new RegExp('(?<![\\p{L}\\d])'+n.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'(?![\\p{L}\\d])','iu'),c])}
+  return(eigenLijst.find(([x,c])=>soort.includes(c)&&x.test(d))||[])[1]}
+function lees(doel){ // betekenis van een doeltekst
+  const inst=/^\s*installatie/i.test(doel);
+  const collega=/\b[Mm]et\s+(?!(?:Huawei|SAJ|Enphase|Fronius|SMA|SolarEdge|Growatt|GoodWe|Sungrow|Deye|Solis|Smappee|EMMA|Envoy|Batt|PV|E-|Smart|Back|GRNRG|Lewiz|EMS)\S*)\p{Lu}/u.test(doel);
+  let extra=0;for(const m of doel.matchAll(/\+\s*(?:(\d+)\s*u(?:ur)?(?![a-z])\s*(\d{1,2})?|(\d+)\s*min)/gi))extra+=m[3]?+m[3]:+m[1]*60+(+m[2]||0);
+  const c={};
+  if(inst&&!collega){ // per onderdeel tellen, "(1/2)" is samen met een collega en telt voor de helft
+    const kaal=doel.replace(/[\s-]*extra\s+materia+l(?:en)?\s*:.*$/is,'').replace(/huawei smart\s?charger/gi,'laadpaal').replace(/\(\s*\+[^)]*\)/g,' ').replace(/\+\s*\d+\s*(?:u|min)[^()]*?(?=\s-\s|$)/gi,' ');
+    const tel=(k,n)=>c[k]=(c[k]||0)+n;let omv=false;
+    for(const d of kaal.split(/\s-\s|(?<=[\w).])-\s|\s\+\s|,\s/)){const f=/\b1\/2\b/.test(d)?.5:1,maal=+(d.match(/^\s*(?:installatie\s+)?(\d+)\s*x\s/i)||[])[1]||1;
+      const em=eigen(d,['em','ems']),ander=!!em||/batt|e-?meter|\bemma\b|envoy|laadpaal|smappee|alfen|monitoring|grnrg|lewiz|flexio|\bems\b/i.test(d);
+      if(/back[\s-]?up|smart\s?guard/i.test(d)||eigen(d,['bu']))tel('PV',f*maal); // back-upsysteem is evenveel werk als een aansluiting PV
+      else if(!omv&&(MERK.test(d)||eigen(d,['omv']))&&(!ander||/\d\s*kw?(?![wh])/i.test(d))){omv=true;tel('PV',f*maal)}
+      if(!c.Batterij&&/\bbatt/i.test(d))tel('Batterij',f*maal);
+      if(!c.EMS&&(em?em==='ems':/grnrg|lewiz|flexio|\bems\b/i.test(d)))tel('EMS',f*maal);
+      if(em?em==='em':/e-?meter|\bemma\b|envoy/i.test(d))tel('E-Meter',f*maal);
+      if(!c.Laadpaal&&/laadpaal|smappee|alfen/i.test(d))tel('Laadpaal',f*maal);
+      if(/monitoring/i.test(d))tel('Monitoring',f*maal)}
+  }
+  return{inst,collega,extra,c}}
+/* hoofdomschrijving vet, de rest eronder met een streepje; wat tussen haakjes staat, splitst niet */
+const knip=(t,komma)=>{const u=[];let n=0,b='';
+  for(let i=0;i<t.length;i++){const c=t[i];if(c==='(')n++;else if(c===')'&&n)n--;const na=/\s/.test(t[i+1]||''),voor=/\s/.test(t[i-1]||'');
+    if(!n&&na&&((/[-–]/.test(c)&&!/toolbox\s*$/i.test(b))||(c===','&&komma&&!u.length)||(c==='+'&&voor&&!/^\s*extra mat|\(\+/i.test(b)))){u.push(b);b=''}else b+=c}
+  return[...u,b].map(d=>d.trim())};
+const haakjes=(d,re,vol)=>{const los=[];for(let q;(q=d.match(re))&&(q[1].trim()||!vol);d=q[1].trim())los.unshift(q[2].trim());return[d,...los].filter(Boolean)};
+const ontleed=x=>{const t=x.doel.trim();if(!t)return null;
+  let kop,D,m=x.ins&&t.match(/^(installatie|vervanging|enkel omv(?:ormer)?)\b[\s:]*(.+)$/is);
+  if(!m)m=t.match(/^(dnv|laden\s*(?:en|[-–/+&])\s*los+en|los+en\s*(?:en|[-–/+&])\s*laden)\b[\s:]*(?:[-–+,]\s*)?(.*)$/is);
+  if(m){kop=[m[1]];D=m[2]?knip(m[2]):[]}else{D=knip(t.replace(/\s*->\s*/g,' - '),true);kop=haakjes(D.shift(),/^(.*?)\s*\(([^()]*)\)$/s,true)}
+  const L=[...kop.slice(1),...D.flatMap(d=>haakjes(d,/^(.*?)\s*\(((?:\+\s*\d|met\s)[^()]*)\)$/is))];
+  return kop[0]?{kop:kop[0][0].toUpperCase()+kop[0].slice(1),L}:null};
+const onderEen=x=>{const o=ontleed(x);return o?`<b class="kopje">${esc(o.kop)}</b>${o.L.length?`<ul class="lijn">${o.L.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}`:esc(x.doel)};
+// zelfde indeling voor de PDF: lijnen met inspringing
+const pdfDoel=(x,breek,b,g)=>{const o=ontleed(x);return o?[...breek(o.kop,b,g,1).map(s=>({s,vet:1})),...o.L.flatMap(d=>breek(d,b-8,g,0).map((s,i)=>({s,dx:8,str:!i})))]:breek(x.doel||' ',b,g,0).map(s=>({s}))};
+const isMag=r=>{const t=(r.doel+' '+r.naar).toLowerCase();return woorden(inst.magazijn).some(w=>t.includes(w))};
+const isThuis=r=>/^\s*(thuis|home|huis)\b/i.test(r.naar)||/^\s*(naar huis|thuis|huiswaarts)/i.test(r.doel);
+// Mr Solar: een vervanging telt per stuk, net als een installatie, en "Enkel omv" telt apart van PV.
+function stuks(doel,L,og){const verv=/^\s*vervanging/i.test(doel);
+  if(/omes/i.test(og)&&L.inst&&!L.collega&&!L.c.Batterij&&/\(\s*\+[^)]*\bbatt/i.test(doel))return{verv:false,c:{...L.c,Batterij:1}};
+  if(!og.toLowerCase().replace(/[^a-z]/g,'').includes('mrsolar'))return{verv:false,c:L.c};
+  const kaal=doel.replace(/\(\s*\+[^)]*\)/g,' '),half=/\b1\/2\b/.test(kaal)?.5:1;let c={...L.c};
+  if(verv&&!L.collega){ // elk vervangen toestel telt apart, monitoring heeft zijn eigen regel
+    c={};let n=0;for(const d of kaal.replace(/^\s*vervanging\s*/i,'').split(/\s-\s|(?<=[\w).])-\s|\s\+\s|,\s|\sen\s/i)){const f=/\b1\/2\b/.test(d)?.5:1,m=+(d.match(/^\s*(\d+)\s*x\s/i)||[])[1]||1;
+      if(/monitoring/i.test(d))c.Monitoring=(c.Monitoring||0)+f*m;
+      else if(/^\s*(?:\d+\s*x\s+)?(?:oude?\s+)?(?:omvormer|huawei|saj|enphase|fronius|sma\b|solaredge|growatt|goodwe|sungrow|deye|solis|se\d{4}|batt|laadpaal|lp\b|smappee|alfen|e-?meter|emma|envoy|grnrg|lewiz|ems\b|smart\s?guard|back-?\s?up)/i.test(d)||(!/^\s*(update|nazicht|uitleg|instel)/i.test(d)&&eigen(d,['omv','em','ems','bu'])))n+=f*m}
+    c.Vervanging=n||half}
+  if(/enkel\s+omv/i.test(kaal)&&c.PV){delete c.PV;const d=kaal.split(/\s-\s|(?<=[\w).])-\s|\s\+\s|,\s/).find(d=>/enkel\s+omv/i.test(d));c['Enkel omv']=(/\b1\/2\b/.test(d)?.5:1)*(+(d.match(/(\d+)\s*x\s/i)||[])[1]||1)}
+  return{verv,c}}
+const naamUit=a=>{const v=String(a||'').trim(),n=v.split(',')[0].trim();return/^(thuis|magazijn)\b/i.test(n)?plaats(n):/\d/.test(n)&&!/^P\d{3,}/.test(n)?'':n};
+function reken(dag){ // dagdocument -> regels met weergave en telwaarden
+  const rs=dag.ritten.filter(r=>!r.verborgen).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  const ogs=[...new Set(rs.map(r=>r.og).filter(Boolean))];
+  const heeft=t=>/^\d{4} |^(Thuis|Magazijn)$/.test(t);
+  return rs.map((r,i)=>{
+    let vanT=plaats(r.van),naarT=plaats(r.naar);const vt=i?plaats(rs[i-1].naar):'',nt=rs[i+1]?plaats(rs[i+1].van):'';if(!heeft(vanT)&&heeft(vt))vanT=vt;if(!heeft(naarT)&&heeft(nt))naarT=nt;
+    const og=r.og||(ogs.length===1?ogs[0]:''),regel=inst.opdrachtgevers.find(o=>o.naam===og),L=lees(r.doel||''),mag=isMag(r);
+    const eerste=mag&&i===0,S=stuks(r.doel||'',L,og),ins=(L.inst||S.verv)&&(!regel||regel.installatie!==false),stil=eerste||(ins&&!L.collega);
+    const stop=stil?null:(r.stop??null),km=eerste&&+inst.vasteKm?+inst.vasteKm:Math.ceil((+r.km||0)-1e-9);
+    let doel=(r.doel||'').replace(/magazijn/gi,'Lossen/Laden');if(mag&&!doel)doel='Lossen/Laden';
+    return{r,vanT,naarT,datum:dag.datum,og,ins,mag,thuis:isThuis(r)||(i>0&&!!r.naar&&r.naar===rs[0].van),stil,stop,km,doel,reis:+r.reis||0,tijd:(+r.reis||0)+(stop||0)+(ins&&stil?L.extra:0),c:ins?S.c:{}}})}
+const som=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const past=(x,q)=>!q||q.toLowerCase().split(/\s+/).every(w=>[x.doel,x.r.klant,x.r.van,x.r.naar,x.og,x.r.nota].join(' ').toLowerCase().includes(w));
+/* ---------- bestand lezen ---------- */
+const VELD={datum:['Datum',/^(datum|date|dag|trip date|ritdatum)/],start:['Begintijd',/^(start(tijd| ?time|uur)?$|begin(tijd|uur)?$|vertrek|from time|start ?(date|datum)|van uur|time$)/],einde:['Eindtijd',/^(eind(e|tijd|uur)?$|end( ?time)?$|stop(tijd|uur)?$|aankomst|to time|end ?date|einddatum)/],van:['Van',/^(van$|from|start ?(loc|adres|address)|vertrek(punt|adres|locatie)|begin(adres|locatie)|oorsprong)/],naar:['Naar',/^(naar|to$|to |bestemming|destination|end ?(loc|address)|eind(adres|locatie|bestemming)|stop ?(adres|loc))/],doel:['Doel',/^(doel|purpose|reden|omschrijving|description)/],nota:['Notitie',/^(notit|note|opmerk|comment|beschrijving)/],km:['Afstand',/^(afstand|distance|km|kilomet|total distance)/],duur:['Reistijd',/^(duur$|duration|reistijd|ritduur|rijtijd|driving)/],stop:['Tijd ter plaatse',/^(duur op|tijd op|time at|verblijf|stop ?(duur|duration))/],soort:['Zakelijk of privé',/^(type|soort|classific|categor|trip type)/]};
+function zoekKop(bladen){let best=null;for(const rows of bladen)rows.slice(0,40).forEach((r,i)=>{const map={};(r||[]).forEach((c,k)=>{const t=String(c??'').trim().toLowerCase();if(t&&t.length<40)for(const f in VELD)if(map[f]===undefined&&VELD[f][1].test(t)){map[f]=k;break}});const n=Object.keys(map).length;if(n&&(!best||n>best.n))best={n,i,map,rows}});
+  if(!best||best.n<2){const rows=bladen.find(b=>b.length)||[];return{n:0,i:0,map:{},rows}}return best}
+function tijdVan(v){if(v==null||v==='')return null;if(typeof v==='number')return Math.round((v%1)*1440)%1440;
+  const m=String(v).match(/(\d{1,2})[:.uh](\d{2})(?::\d{2})?\s*([ap])?\.?m?/i);if(!m)return null;let h=+m[1];if(m[3])h=h%12+(/p/i.test(m[3])?12:0);return h*60+ +m[2]}
+function klok(v){if(typeof v==='string'){const t=v.trim().replace(/^\d{1,4}[-\/.]\d{1,2}[-\/.]\d{1,4}[ T]*/,'');return tijdVan(t)}return typeof v==='number'&&v>=1&&v%1===0?null:tijdVan(v)}
+function duurVan(v){if(v==null||v==='')return null;if(typeof v==='number')return v<1?Math.round(v*1440):Math.round(v);const s=String(v).toLowerCase();let m=s.match(/^\s*(\d+):(\d{2})/);if(m)return+m[1]*60+ +m[2];
+  const h=s.match(/(\d+)\s*(?:u|h)/),n=s.match(/(\d+)\s*m/)||s.match(/[uh]\w*\s*(\d{1,2})/);return h||n?(h?+h[1]*60:0)+(n?+n[1]:0):/^\d+$/.test(s.trim())?+s:null}
+function getal(v){if(typeof v==='number')return v;let s=String(v??'').replace(/[^\d.,]/g,'');if(s.includes(',')&&s.includes('.'))s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else s=s.replace(',','.');return+s||0}
+function datumVan(v,mdy){if(typeof v==='number'){if(v<30000||v>80000)return null;const d=new Date(Math.round((Math.floor(v)-25569)*864e5));return iso(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
+  const s=String(v??'').trim().toLowerCase();let m=s.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return iso(m[1],+m[2],+m[3]);
+  m=s.match(/(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){let a=+m[1],b=+m[2];if(mdy)[a,b]=[b,a];return b>12||a>31?null:iso(m[3].length===2?'20'+m[3]:m[3],b,a)}
+  const K={jan:1,feb:2,maa:3,mrt:3,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,aug:8,sep:9,okt:10,oct:10,nov:11,dec:12};
+  m=s.match(/(\d{1,2})\.? ([a-z]{3})[a-z]*\.?,? (\d{4})/);if(m&&K[m[2]])return iso(m[3],K[m[2]],+m[1]);m=s.match(/([a-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})/);return m&&K[m[1]]?iso(m[3],K[m[1]],+m[2]):null}
+function naarDagen(kop,ogKeuze){
+  const M=kop.map,rows=kop.rows.slice(kop.i+1),g=(r,f)=>M[f]===undefined||M[f]<0?null:r[M[f]];
+  const src=r=>g(r,'datum')??g(r,'start');
+  let mdy=false;for(const r of rows){const m=String(src(r)??'').match(/^\s*(\d{1,2})[-\/.](\d{1,2})[-\/.]\d{2,4}/);if(m){if(+m[1]>12){mdy=false;break}if(+m[2]>12)mdy=true}}
+  const dagen={};let over=0,laatste=null;
+  for(const r of rows){if(!r||!r.some(c=>c!=null&&c!==''))continue;
+    const eigen=datumVan(src(r),mdy),t=f=>String(g(r,f)??'').trim(),heeft=t('van')||t('naar');if(eigen)laatste=eigen;
+    const d=eigen||(heeft&&M.datum!==undefined&&g(r,'datum')==null?laatste:null);
+    if(!d||!(heeft||t('doel'))){over++;continue}
+    const s=klok(g(r,'start')),e=klok(g(r,'einde'));let reis=duurVan(g(r,'duur'));if(reis==null)reis=s!=null&&e!=null?(e-s+1440)%1440:0;
+    let doel=t('doel'),nota=t('nota');const vaag=/^(business|zakelijk|work|werk|personal|priv[eé]).{0,3}$/i;
+    const pv=/^(personal|priv)/i.test(t('soort'))||/^(personal|priv)/i.test(doel);if(!doel||vaag.test(doel)){doel=nota;nota=''}
+    (dagen[d]??=[]).push({s,e,pv,start:s==null?'':p2(Math.floor(s/60))+':'+p2(s%60),van:t('van'),naar:t('naar'),doel,nota,km:Math.round(getal(g(r,'km'))*100)/100,reis,stop:duurVan(g(r,'stop'))})}
+  return{...maakDagen(dagen,ogKeuze),over}}
+function maakDagen(dagen,ogKeuze){
+  const uit=[];let n=0,prive=0;
+  for(const d of Object.keys(dagen).sort()){const rs=dagen[d];if(rs.every(x=>x.s!=null))rs.sort((a,b)=>a.s-b.s);const tel={},ritten=[];
+    rs.forEach((x,i)=>{const nx=rs[i+1];if(x.stop==null&&nx&&nx.s!=null){const e=x.e??(x.s!=null?x.s+x.reis:null);if(e!=null&&nx.s>=e)x.stop=nx.s-e}
+      let id=x.start||'r'+i;if(tel[id])id+='-'+tel[id]++;else tel[id]=1;
+      if(x.pv){prive++;return}n++;
+      let og=ogKeuze||x.og||'';if(!og){const t=[x.doel,x.nota,x.naar].join(' ').toLowerCase();og=(inst.opdrachtgevers.find(o=>[o.naam.toLowerCase(),...woorden(o.woorden)].some(w=>w&&t.includes(w)))||{}).naam||''}
+      ritten.push({id,start:x.start,van:x.van,naar:x.naar,doel:x.doel,nota:x.nota,klant:x.klant??(x.naar.match(/^P\d{3,}\s*-\s*[^,]+/)||[''])[0],km:x.km,reis:x.reis,stop:x.stop,og,...(x.dn?{dn:x.dn}:{})})});
+    if(ritten.length)uit.push({datum:d,ritten})}
+  return{dagen:uit,n,prive}}
+const minuut=t=>/^\d\d:\d\d/.test(t||'')?+t.slice(0,2)*60+ +t.slice(3,5):null;
+function voegSamen(oud,nieuw,weg){ // weg(rit): bestaat niet meer in Driversnote
+  if(!oud)return nieuw;const lijst=[...oud.ritten],raak=new Set();
+  for(const r of nieuw.ritten){const m=minuut(r.start);
+    let i=lijst.findIndex((o,k)=>!raak.has(k)&&(r.dn&&o.dn?o.dn===r.dn:o.id===r.id));
+    if(i<0&&m!=null)i=lijst.findIndex((o,k)=>!raak.has(k)&&!(r.dn&&o.dn)&&minuut(o.start)!=null&&Math.abs(minuut(o.start)-m)<=1);
+    if(i<0){let id=r.id,n=2;while(lijst.some(o=>o.id===id))id=r.id+'-'+n++;raak.add(lijst.length);lijst.push({...r,id});continue}
+    const o=lijst[i],dn=r.dn||o.dn,x=dn?{dn}:{};raak.add(i);
+    lijst[i]=o.eigen&&!o.verborgen?{...r,...x,id:o.id,og:o.og||r.og,klant:r.klant||o.klant||'',bewerkt:true,eigen:o.eigen,...Object.fromEntries(o.eigen.map(k=>[k,o[k]??null]))}:o.bewerkt?{...o,...x,stop:o.stop??r.stop,klant:o.klant||r.klant||'',doel:o.doel||r.doel}:{...r,...x,id:o.id,og:o.og||r.og,klant:r.klant||o.klant||''}}
+  return{datum:nieuw.datum,ritten:lijst.filter((o,k)=>raak.has(k)||!(weg&&weg(o)))}}
+/* ---------- Driversnote ---------- */
+const BRU=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Brussels',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function lokaal(t){if(!t)return null;const v=String(t);if(!/(Z|[+-]\d\d:?\d\d)$/.test(v)){const m=v.match(/^(\d{4}-\d\d-\d\d)[T ](\d\d):(\d\d)/);return m?{d:m[1],m:+m[2]*60+ +m[3]}:null}
+  const d=new Date(v);if(isNaN(d))return null;const o=Object.fromEntries(BRU.formatToParts(d).map(x=>[x.type,x.value]));return{d:`${o.year}-${o.month}-${o.day}`,m:+o.hour*60+ +o.minute}}
+const plek=(t,k)=>{const n=String(t[k+'LocationName']||'').trim(),a=String(t[k+'LocationAddress']||t[k+'LocationPlaceholder']||'').trim();return!n?a:!a||a.toLowerCase().includes(n.toLowerCase())?a||n:n+', '+a};
+const kort=t=>String(t||'').toLowerCase().replace(/[^\p{L}\d]/gu,'');
+const ogVan=t=>{const w=kort(t.organisationName);return w&&(inst.opdrachtgevers.find(o=>{const n=kort(o.naam);return n&&(w.includes(n)||n.includes(w))})||{}).naam||''};
+// Klantnaam is de bewaarde bestemming in Driversnote, behalve thuis, magazijn en de opdrachtgever zelf. Enkel een adres: naam blijft leeg.
+const klantVan=t=>{const n=String(t.stopLocationName||'').trim(),l=n.toLowerCase();return!n||/^(thuis|home)\b/.test(l)||woorden(inst.magazijn).some(w=>l.includes(w))||inst.opdrachtgevers.some(o=>kort(o.naam)===kort(n))?'':n};
+function vanDriversnote(items){const dagen={};
+  for(const t of items){const a=lokaal(t.startAt),b=lokaal(t.stopAt);if(!a||!b)continue;let dm=Math.max(0,Math.round((new Date(t.stopAt)-new Date(t.startAt))/6e4))||0;
+    if(dm>=1440)dm%=1440; // verkeerde einddatum ingevuld: enkel het uur telt
+    (dagen[a.d]??=[]).push({s:a.m,e:a.m+dm,pv:t.tripType==='private',start:p2(Math.floor(a.m/60))+':'+p2(a.m%60),van:plek(t,'start'),naar:plek(t,'stop'),doel:String(t.comment||'').trim(),nota:'',km:Math.round((+t.distance||0)/10)/100,reis:dm,stop:null,klant:klantVan(t),og:ogVan(t),dn:String(t.id)})}
+  return maakDagen(dagen,'')}
+const vast=v=>JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])):x);
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),nu=new Date();
+let db=null,klaar=false,demo=false,dagen=new Map(),tab='lijst',per={y:nu.getFullYear(),m:nu.getMonth()+1,h:nu.getDate()>15?2:1,d:nu.getDate()},kop=null,edit=null,echt=null;
+const bereik=p=>p.h===1?[iso(p.y,p.m,1),iso(p.y,p.m,15)]:[iso(p.y,p.m,16),iso(p.y,p.m,eind(p.y,p.m))];
+let soort='w',toon=60;try{const k=localStorage.soort;if(/^[wmja]$/.test(k))soort=k}catch{}
+const dIso=t=>iso(t.getFullYear(),t.getMonth()+1,t.getDate()),naar=d=>{const[y,m,g]=d.split('-').map(Number);per={y,m,d:g,h:g>15?2:1}};
+const anker=()=>[per.y,per.m-1,per.d||(per.h===1?1:16)];
+const maandag=()=>{const[y,m,d]=anker();return new Date(y,m,d-(new Date(y,m,d).getDay()+6)%7)};
+const weekNr=ma=>{const t=new Date(ma.getFullYear(),ma.getMonth(),ma.getDate()+3),e=new Date(t.getFullYear(),0,4);return 1+Math.round((t-new Date(e.getFullYear(),0,4-(e.getDay()+6)%7+3))/6048e5)};
+// Vergrendeld toont de app enkel de gekozen opdrachtgever, standaard Mr Solar. Dit schermt af op het scherm; het versleutelt niets.
+let ogSlot=true,ogKeus=null,ogTijd=0;
+const ogStd=()=>(inst.opdrachtgevers.find(o=>kort(o.naam).includes('mrsolar'))||inst.opdrachtgevers[0]||{naam:''}).naam;
+function ogZet(){const er=n=>inst.opdrachtgevers.some(o=>o.naam===n);if(ogKeus===null||(ogKeus&&ogKeus!=='?'&&!er(ogKeus))||(ogSlot&&!er(ogKeus)))ogKeus=inst.opdrachtgevers.length?ogStd():null;
+  $('fOg').value=ogKeus||'';if(ogSlot){$('zoek').value='';$('rOg').value=ogKeus||''}$('find').hidden=$('rOgL').hidden=$('eOgL').hidden=ogSlot;$('ogKn').classList.toggle('open',!ogSlot)}
+const zicht=()=>{if(soort==='w'){const a=maandag();return[dIso(a),dIso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+6))]}if(soort==='m')return[iso(per.y,per.m,1),iso(per.y,per.m,eind(per.y,per.m))];if(soort==='j')return[iso(per.y,1,1),iso(per.y,12,31)];
+  const k=kies('','',$('fOg').value,'').map(d=>d.datum);return k.length?[k[0],k.at(-1)]:bereik(per)};
+let mt;const meld=(t,blijf)=>{$('msg').textContent=t;$('msg').hidden=!t;clearTimeout(mt);if(t&&!blijf)mt=setTimeout(()=>$('msg').hidden=true,5000)};
+const lader={};const script=u=>lader[u]??=new Promise((ok,nee)=>{const s=document.createElement('script');s.src=u.split('/').pop();s.onload=ok;s.onerror=()=>{delete lader[u];nee(new Error('laden'))};document.head.append(s)});
+const alle=()=>[...dagen.values()].sort((a,b)=>a.datum.localeCompare(b.datum)).map(d=>({datum:d.datum,x:reken(d)}));
+const kies=(a,b,og,q)=>alle().filter(d=>(!a||d.datum>=a)&&(!b||d.datum<=b)).map(d=>({datum:d.datum,x:d.x.filter(x=>(!og||(og==='?'?!x.og:x.og===og))&&past(x,q))})).filter(d=>d.x.length);
+const opts=(leeg,extra='')=>`<option value="">${leeg}</option>`+extra+inst.opdrachtgevers.map(o=>`<option>${esc(o.naam)}</option>`).join('');
+const vul=(id,h)=>{const v=$(id).value;if($(id).innerHTML!==h){$(id).innerHTML=h;$(id).value=v;if($(id).selectedIndex<0)$(id).value=''}};
+
+/* opslag: een schrijfactie tegelijk */
+let rij=Promise.resolve();
+const mag=()=>{if(demo||(db&&klaar))return true;meld(db?'Je gegevens worden nog geladen. Probeer zo meteen opnieuw.':'Deze browser laat geen opslag toe. Open de pagina in een gewoon venster, niet in een privévenster.');return false};
+function schrijf(pad,data){if(demo)return Promise.resolve();const doe=()=>data?db.doc(pad).set(data):db.doc(pad).delete();
+  const p=rij.then(async()=>{for(let k=0;;k++)try{return await doe()}catch(e){if(k>4||!/^(unavailable|resource_exhausted)$/.test(e?.code))throw e;await new Promise(r=>setTimeout(r,700*2**k+Math.random()*600))}});rij=p.catch(()=>{});return p}
+const dagWeg=async d=>{d.ritten.length?dagen.set(d.datum,d):dagen.delete(d.datum);teken();try{await schrijf('dagen/'+d.datum,d.ritten.length?d:null)}catch(e){meld('Niet bewaard: '+(e?.message||'onbekende fout'),true);throw e}};
+
+function teken(){
+  vul('fOg',opts('Alle opdrachtgevers','<option value="?">Nog toe te wijzen</option>'));vul('rOg',opts('Alle opdrachtgevers'));ogZet();
+  $('titel').textContent={lijst:'Mijn opdrachten',rapport:'Rapport maken',inst:'Instellingen'}[tab];
+  for(const v of['lijst','rapport','inst'])$('v-'+v).hidden=v!==tab;$('over').hidden=$('barw').hidden=tab!=='lijst';$('kop').style.paddingBottom=tab==='lijst'?0:'20px';
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('demo').hidden=!demo;if(tab==='lijst')lijst();if(tab==='rapport')rapport()}
+
+const KORT={'E-Meter/EMS':'EM/EMS',Vervanging:'Verv.','Enkel omv':'Omv'};
+// Aansluitingen op een lijn, even groot als reistijd en km; kleiner als het scherm te smal is.
+function ovzPas(){const o=$('ovz');if(o.hidden||!o.clientWidth)return;const smal=innerWidth<760,past=(g,n)=>{o.style.setProperty('--g',g+'px');o.style.setProperty('--n',n+'px');return[...o.children].reduce((t,d)=>t+d.getBoundingClientRect().width,0)+(o.children.length-1)*(smal?7:30)<=o.clientWidth-2};
+  let g=smal?22:27,n=smal?14:15;while(g>16&&!past(g,Math.min(n,Math.max(12,g*.62))))g-=.5;n=Math.min(n,Math.max(12,g*.62));while(n<(smal?14:15)&&past(g,n+.5))n+=.5;past(g,n)}
+const isOpdr=x=>!x.mag&&!x.thuis;
+function ovz(X){const C=cats(X);$('ovz').hidden=!C.length;
+  requestAnimationFrame(ovzPas);$('ovz').innerHTML=C.map(([k,v])=>`<div><dd>${v}</dd>${(n=>`<dt title="${n}"><span class="lang">${n}</span><span class="kort">${KORT[n]||n}</span></dt>`)(k.replace('Aansluiting ',''))}</div>`).join('')}
+// Postcode en gemeente: uit de rit zelf, anders uit een andere rit naar dezelfde klant.
+const post=a=>{const v=String(a||'').replace(/^\s*(thuis|magazijn)\b[\s,]*/i,''),t=plaats(v);return/^\d{4} /.test(t)?t:''};
+function gemeentes(){const G=new Map();for(const d of dagen.values())for(const r of d.ritten){const g=post(r.naar),v=post(r.van),k=String(r.van||'').split(',')[0].trim();const n=r.klant||String(r.naar||'').split(',')[0].trim();if(g&&!/^\d/.test(n))G.set(n,g);if(v&&k&&!/^\d/.test(v===k?v:k)&&!G.has(k))G.set(k,v)}return G}
+const gemeente=(x,G)=>post(x.r.naar)||(/^\d{4} /.test(x.naarT)?x.naarT:'')||G.get(x.r.klant||x.naarT)||'';
+const geenNaam=x=>{const n=String(x.r.naar||'').toLowerCase();return isOpdr(x)&&!x.r.klant&&(!n||/\d{4}/.test(n))&&!inst.opdrachtgevers.some(o=>n.startsWith(o.naam.toLowerCase()))};
+const mist=x=>isOpdr(x)&&(!x.doel.trim()||geenNaam(x));let aanvul=false;
+function lijst(){
+  const[a,b]=zicht(),q=$('zoek').value.trim(),og=$('fOg').value,P=kies(a,b,og,''),vlak=P.flatMap(d=>d.x);
+  document.querySelectorAll('#soort button').forEach(k=>k.setAttribute('aria-pressed',k.dataset.k===soort));$('prev').hidden=$('next').hidden=soort==='a';
+  const lang=soort==='j'||soort==='a',M=MAAND[per.m-1];$('perTxt').innerHTML=soort==='w'?`Week ${weekNr(maandag())}<small>${perTekst(a,b)}</small>`:soort==='m'?`${M[0].toUpperCase()+M.slice(1)} ${per.y}`:soort==='j'?per.y:perTekst(a,b);$('sU').textContent=uur(som(vlak,'reis'));$('sK').textContent=som(vlak,'km').toLocaleString('nl-BE');
+  const pd=Object.fromEntries(P.map(d=>[d.datum,som(d.x,'tijd')])),mx=Math.max(480,...Object.values(pd));let h='';
+  if(lang){const mt={};P.forEach(d=>{const k=d.datum.slice(0,7);mt[k]=(mt[k]||0)+pd[d.datum]});const top=Math.max(1,...Object.values(mt));for(let y=+a.slice(0,4),m=+a.slice(5,7);iso(y,m,1)<=b;m<12?m++:(m=1,y++)){const k=`${y}-${p2(m)}`,t=mt[k]||0;h+=`<button data-mnd="${k}" aria-label="${MAAND[m-1]} ${y}, ${uur(t)}"><i class="${t?'':'z'}" style="height:${t/top*74}px"></i><span>${m===3?'mrt':MAAND[m-1].slice(0,3)}</span></button>`}}
+  else{const[y,m,g]=a.split('-').map(Number);for(let i=0;;i++){const t0=new Date(y,m-1,g+i),k=dIso(t0),t=pd[k]||0;if(k>b)break;h+=`<button data-ga="${k}" aria-label="${dagNaam(k)}, ${uur(t)}"><i class="${t?'':'z'}" style="height:${t/mx*74}px"></i><span>${soort==='w'?WD[t0.getDay()].slice(0,2)+' ':''}${t0.getDate()}</span></button>`}}
+  $('bars').innerHTML=h;$('bars').className='k-'+soort;ovz(vlak);
+  const X0=alle().map(d=>({datum:d.datum,x:d.x.filter(x=>mist(x)&&(!og||(og==='?'?!x.og:x.og===og)))})).filter(d=>d.x.length).reverse(),nA=X0.reduce((n,d)=>n+d.x.length,0);if(!nA)aanvul=false;
+  $('aanv').hidden=!nA;$('aanv').textContent=aanvul?'Terug naar alle opdrachten':`Nog aan te vullen: ${nA} ${nA===1?'opdracht':'opdrachten'} zonder klantnaam of omschrijving`;
+  const D=aanvul?X0:q?kies('','',og,q).reverse():lang?[...P].reverse():P;
+  if(!dagen.size){$('lijst').innerHTML=klaar||!db?`<div class="leeg"><h2>Nog geen opdrachten</h2><p>Je opdrachten verschijnen hier zodra deze webversie gekoppeld is met je tablet.</p></div>`:'<p class="leeg">Gegevens laden…</p>';return}
+  if(!D.length){$('lijst').innerHTML=`<div class="leeg"><p>${q?'Niets gevonden voor deze zoekopdracht.':'Geen opdrachten in deze periode.'}</p>${q?'':'<div class="row"><button data-laatst>Naar de laatste opdrachten</button><button data-nieuw>Opdracht toevoegen</button></div>'}</div>`;return}
+  const tot=D.length,G=gemeentes();
+  $('lijst').innerHTML=(q?`<p style="margin-top:16px;font-weight:600">${D.reduce((s,d)=>s+d.x.length,0)} ritten gevonden, ${uur(som(D.flatMap(d=>d.x),'tijd'))} – ${som(D.flatMap(d=>d.x),'km')} km</p>`:'')+D.slice(0,toon).map(d=>{const open=d.x.some(x=>!x.og);return`<section class="day" id="d-${d.datum}"><div class="dh"><h3>${dagNaam(d.datum)}${q||lang||aanvul?' '+d.datum.slice(0,4):''}</h3>${aanvul?'':`<b>${uur(som(d.x,'tijd'))} – ${som(d.x,'km')} km</b>`}</div>`+
+    d.x.map(x=>{const g=gemeente(x,G),mis=geenNaam(x),n=x.r.klant||(mis?'Klantnaam ontbreekt':x.naarT||'Onbekend');return`<button class="rit${x.ins?' in':!x.thuis&&x.doel.trim()?' dnv':''}" data-d="${d.datum}" data-r="${esc(x.r.id)}"><span class="kl"><strong${mis?' class="no"':''}>${esc(n)}</strong>${g&&g!==n?`<small>${esc(g)}</small>`:''}</span><span class="d">${x.doel.trim()||!isOpdr(x)?onderEen(x):'<b class="no">Omschrijving kiezen</b>'}</span>${x.og?'':'<span class="tag no">Nog toe te wijzen</span>'}</button>`}).join('')+
+    (open&&inst.opdrachtgevers.length?`<div class="wijs">Rest van deze dag is voor ${inst.opdrachtgevers.map(o=>`<button data-wijs="${d.datum}" data-og="${esc(o.naam)}">${esc(o.naam)}</button>`).join('')}</div>`:'')+'</section>'}).join('')+(tot>toon?`<div class="row" style="margin-top:22px"><button data-meer>Toon oudere ritten (nog ${tot-toon} dagen)</button></div>`:'')+(q?'':'<div class="row" style="margin-top:22px"><button data-nieuw>Opdracht toevoegen</button></div>')}
+
+/* rapport */
+function cats(X){const c={};X.forEach(x=>{for(const k in x.c)c[k]=(c[k]||0)+x.c[k]});
+  if(c['E-Meter']&&c.EMS){c['E-Meter/EMS']=c['E-Meter']+c.EMS;delete c['E-Meter'];delete c.EMS} // allebei: samen op een regel
+  return['PV','Batterij','E-Meter','EMS','E-Meter/EMS','Vervanging','Enkel omv','Laadpaal','Monitoring'].filter(k=>c[k]).map(k=>[/^(Mon|Ver|Enk)/.test(k)?k:'Aansluiting '+k,c[k].toLocaleString('nl-BE')]);}
+function rData(){const v=$('rP').value,[y,m]=($('rM').value||`${per.y}-${p2(per.m)}`).split('-').map(Number);
+  let a,b;if(v==='v')[a,b]=[$('rVan').value,$('rTot').value];else if(v==='a')a=b='';else if(v==='m')[a,b]=[iso(y,m,1),iso(y,m,eind(y,m))];else[a,b]=bereik({y,m,h:+v});
+  const D=kies(a,b,$('rOg').value,$('rQ').value.trim());if(!a)a=D[0]?.datum||'';if(!b)b=D.at(-1)?.datum||'';
+  const X=D.flatMap(d=>d.x),cat=cats(X);
+  const open=$('rOg').value?kies(a,b,'?','').flatMap(d=>d.x).length:0;
+  return{D,a,b,sub:a&&b?perTekst(a,b):'',cat,uren:uur(som(X,'tijd')),km:som(X,'km').toLocaleString('nl-BE')+' km',open}}
+/* Werkoverzicht per klant, enkel voor Mr Solar */
+const perKlant=()=>kort($('rOg').value).includes('mrsolar')&&$('rS').value==='k';
+const TAR=[['uur','Per uur (werk en reistijd)'],['km','Per kilometer'],['PV','Aansluiting PV'],['Batterij','Aansluiting batterij'],['E-Meter','Aansluiting E-Meter/EMS'],['Laadpaal','Aansluiting laadpaal'],['Monitoring','Monitoring'],['Vervanging','Vervanging'],['Enkel omv','Enkel omvormer, per stuk']];
+const duur=m=>m<60?m+' min':uur(m),euro=c=>'€ '+(c/100).toLocaleString('nl-BE',{minimumFractionDigits:2,maximumFractionDigits:2}),dagVol=d=>{const t=dagNaam(d);return t[0].toUpperCase()+t.slice(1)+' '+d.slice(0,4)};
+function klantRegel(x,G){const c={...x.c},stuk=x.ins&&x.stil;if(c.EMS){c['E-Meter']=(c['E-Meter']||0)+c.EMS;delete c.EMS}
+  return{x,naam:x.r.klant||x.naarT||'Onbekend',plaats:gemeente(x,G),doel:x.doel,groen:x.ins,stuk,werk:x.tijd-x.reis,extra:stuk?lees(x.r.doel||'').extra:0,c,reis:0,km:0}}
+const ROND='2026-12-30';
+// een wijziging van de tarieven geldt pas vanaf een datum; tarievenOud:[{tot,t}] bewaart wat er voor die datum gold
+const tariefOp=d=>{const o=(inst.tarievenOud||[]).filter(q=>d<q.tot).sort((a,b)=>a.tot<b.tot?-1:1)[0];return o?o.t:inst.tarieven};
+function klantRapport(){const R=rData(),G=gemeentes(),q=$('rQ').value.trim(),tot={c:{},tijd:0,km:0,cent:0};
+  const D=kies(R.a,R.b,$('rOg').value,'').map(d=>{const T=tariefOp(d.datum);const nut=d.x.filter(x=>!x.thuis&&!(x.mag&&x.tijd===x.reis)),L=(nut.length?nut:d.x.slice(0,1)).map(x=>klantRegel(x,G)),K=L.some(l=>!l.x.mag)?L.filter(l=>!l.x.mag):L;
+    // reistijd en kilometers van de dag gelijk verdeeld over de klanten; vanaf ROND bij elke klant hetzelfde, afgerond op 5. Oudere dagen blijven zoals ze gefactureerd zijn: rest bij de eersten
+    for(const k of['reis','km']){const t=som(d.x,k),b=Math.floor(t/K.length);if(d.datum>=ROND)K.forEach(l=>l[k]=5*Math.round(t/K.length/5));else K.forEach((l,i)=>l[k]=b+(i<t-b*K.length?1:0))}
+    L.forEach(l=>l.cent=T?Math.round(((l.werk+l.reis)/60*(T.uur||0)+l.km*(T.km||0)+Object.entries(l.c).reduce((s,[k,n])=>s+n*(T[k]||0),0))*100+1e-6):0);
+    const Z=L.filter(l=>past(l.x,q));return{datum:d.datum,rij:Z,tijd:som(Z,'werk')+som(Z,'reis'),reis:som(Z,'reis'),km:som(Z,'km')}}).filter(d=>d.rij.length);
+  for(const d of D){tot.tijd+=d.tijd;tot.km+=d.km;for(const l of d.rij){tot.cent+=l.cent;for(const k in l.c)tot.c[k]=(tot.c[k]||0)+l.c[k]}}
+  const cat=[['PV','Aansluiting PV'],['Batterij','Aansluiting Batterij'],['E-Meter','Aansluiting E-Meter'],['Vervanging','Vervanging'],['Enkel omv','Enkel omv'],['Laadpaal','Aansluiting Laadpaal'],['Monitoring','Monitoring']].filter(([k])=>tot.c[k]).map(([k,n])=>[n,tot.c[k].toLocaleString('nl-BE')]);
+  return{...R,D,cat:[...cat,['Werkuren',uur(tot.tijd)],['Kilometers',tot.km+' km']],cent:tot.cent,geld:D.some(d=>tariefOp(d.datum))}}
+const LEG=['DNV/Bespreking/Afwerking','Installatie/Vervanging'];
+// staan de totalen anders alleen op een extra blad, dan mag een dag doorlopen op het volgende blad
+async function pdfKlant(){const a=await tekenKlant(false,1);if(a.los)for(const f of[1,.96]){const b=await tekenKlant(true,f);if(!b.los)return b.doc.output('blob')}return a.doc.output('blob')}
+async function tekenKlant(door,f){let los=false;const R=klantRapport();await script('jspdf/2.5.1/jspdf.umd.min.js');
+  await letters();
+  const doc=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});for(const[k,v]of[['normal','n'],['bold','b']]){doc.addFileToVFS(v+'.ttf',DEJAVU[v]);doc.addFont(v+'.ttf','D',k)}
+  const L=30.75,W=564,X=[36,168.6,358.5,427.7,558.7],INK='#1b2430',GR='#6b7480';let y;
+  const t=(s,x,yy,g,vet,kl=INK,al)=>{doc.setFont('D',vet?'bold':'normal').setFontSize(g).setTextColor(kl).text(String(s),x,yy,al?{align:al}:undefined)};
+  const breek=(s,b,g,vet)=>{doc.setFont('D',vet?'bold':'normal').setFontSize(g);return doc.splitTextToSize(String(s),b)};
+  const vak=(k,a,b,c,d)=>doc.setFillColor(k).rect(a,b,c-a,d-b,'F'),balk=h=>{doc.setFillColor('#1f2633').roundedRect(L,y,W-L,h,2.2,2.2,'F').rect(L,y+4,W-L,h-4,'F')};
+  const grond=()=>vak('#f2f4f5',19.5,19.5,575.2,822.7),nieuw=()=>{doc.addPage();grond();y=22};grond();
+  t('Werkoverzicht',L,45,15,1);t(R.sub,L,57.7,8.5,0,'#5b6470');
+  [[LEG[0],L,'#fff1d5','#d9a441'],[LEG[1],155.8,'#e8f7ee','#4fae7a']].forEach(([s,x,v,o])=>{doc.setFillColor(v).setDrawColor(o).setLineWidth(.8).roundedRect(x+.4,65.9,5,5,1,1,'FD');t(s,x+10.5,71.3,7.8,0,'#3c4653')});y=78;
+  for(const d of R.D){const rij=d.rij.map(l=>{const n=breek(l.naam,126,7.8,1),o=pdfDoel(l.x,breek,183,7.6);return{l,n,o,h:Math.max(3+9.2*f*n.length+(l.plaats?8.8:2),(5+8.25*o.length)*f,21*f)}}),h=25.5+som(rij,'h');
+    if(door?y+25.5+rij[0].h>820:y+h>820&&y>30)nieuw();
+    const kopDag=meer=>{balk(14.25);t(dagVol(d.datum)+(meer?' (vervolg)':''),36.75,y+10.4,9.5,1,'#ffffff');let x=W-6;
+    for(const[k,v,na]of[['Afstand:',d.km+' km',''],['Reistijd:',uur(d.reis),''],['Dagtotalen:',uur(d.tijd),' uren']]){const b=(s,g,f)=>{doc.setFont('D',f?'bold':'normal').setFontSize(g);const w=doc.getTextWidth(s);x-=w;return x};if(na)t(na,b(na,7.8),y+10.2,7.8,0,'#cfd6de');t(v,b(v,9,1),y+10.2,9,1,'#ffffff');t(k,b(k+' ',7.8),y+10.2,7.8,0,'#cfd6de');x-=10.5}
+    y+=14.25;vak('#fafafb',L,y,W,y+11.25);vak('#e4e7ec',L,y+10.5,W,y+11.25);doc.setCharSpace(.25);['KLANT','DOEL','WERKUREN','REISTIJD (Ø)'].forEach((k,i)=>t(k,X[i],y+7.7,6.2,1,'#5b6470'));if(R.geld){doc.setFont('D','bold').setFontSize(6.2);t('BEDRAG',X[4]-doc.getTextWidth('BEDRAG')-1.5,y+7.7,6.2,1,'#5b6470')}doc.setCharSpace(0);y+=11.25};kopDag();
+    for(const{l,n,o,h}of rij){if(door&&y+h>820){nieuw();kopDag(1)}vak(l.groen?'#e8f7ee':'#fff1d5',L,y,W,y+h);vak('#ecf0f2',L,y+h-.6,W,y+h);n.forEach((s,i)=>t(s,X[0],y+7.7+9.2*f*i,7.8,1));if(l.plaats)t(l.plaats,X[0],y+7.4+9.2*f*n.length-.2,6.9,0,GR);o.forEach((q,i)=>{const yy=y+7.5+8.25*f*i;if(q.str)t('–',X[1],yy,7.6);t(q.s,X[1]+(q.dx||0),yy,7.6,q.vet)});
+      t(l.stuk||!l.werk?'—':duur(l.werk),X[2],y+7.5,7.6);if(l.extra)t(`+${duur(l.extra)} extra`,X[2],y+15.6,7.2,0,'#8a5a00');
+      t(l.reis?duur(l.reis):'—',X[3],y+7.5,7.6,1);if(l.reis||l.km)t(`(${l.km} km)`,X[3],y+15.9,6.9,0,GR);if(R.geld)t(euro(l.cent),X[4],y+7.5,7.8,1,INK,'right');y+=h}
+    y+=3}
+  if(y+(R.geld?81:57)>822){los=true;nieuw()}balk(17.25);t('Totalen',38.2,y+12,9.5,1,'#ffffff');y+=17.25;vak('#ffffff',L,y,W,y+39.7);
+  const N=R.cat.length,breed=N>2?74:(W-L)/N,smal=N>2?(W-L-2*breed+16)/(N-2):breed;let x=L;R.cat.forEach(([k,v],i)=>{const w=N>2?(i<N-2?smal:i===N-2?breed-16:breed):breed;k.split(' ').length>1&&k!=='Enkel omv'?k.split(' ').forEach((s,j)=>t(s,x+w/2,y+9.6+7.4*j,6.7,1,'#5b6470','center')):t(k,x+w/2,y+9.6,6.7,1,'#5b6470','center');t(v,x+w/2,y+32,12,1,INK,'center');x+=w;if(i<N-1)vak('#ecf0f2',x-.4,y,x+.4,y+39.7)});y+=39.7;
+  if(R.geld){vak('#ffffff',L,y,W,y+24);vak('#ecf0f2',L,y,W,y+.75);t('Totaal',38.2,y+15.5,9.5,1);t(euro(R.cent),W-7.5,y+16,12.5,1,INK,'right')}
+  return{doc,los}}
+/* Werkoverzicht per rit */
+function ritRegels(R){const G=gemeentes(),vol=new Map(alle().map(d=>[d.datum,d.x]));const naarN=x=>x.r.klant||naamUit(x.r.naar)||(x.mag?'Magazijn':'');
+  return R.D.map(d=>({...d,rij:d.x.map(x=>{const V=vol.get(d.datum)||[],vor=V[V.findIndex(q=>q.r.id===x.r.id)-1],pv=post(x.r.van),pn=vor?gemeente(vor,G):'';
+    let van=naamUit(x.r.van),vp=pv||G.get(van)||'';if(vor&&(!pv||!pn||pv===pn)){van=naarN(vor)||van;vp=pn||pv}
+    let naar=naarN(x),np=gemeente(x,G);if(!van){van=vp||x.vanT||'Onbekend';vp=''}if(!naar){naar=np||x.naarT||'Onbekend';np=''}
+    const ex=x.ins&&x.stil?lees(x.r.doel||'').extra:0;return{x,van,vp,naar,np,groen:x.ins,werk:x.stil||x.stop==null?'—':x.stop?duur(x.stop):'—',extra:ex?`+${duur(ex)} extra`:''}})}))}
+function materiaal(X){const m=new Map();for(const x of X){const t=(x.r.doel||'').match(/extra\s+materia+l(?:en)?\s*:\s*(.+)$/is);if(!t)continue;for(let d of t[1].split(/[,;]\s+|\s\+\s/)){d=d.replace(/[()]/g,' ').replace(/\s+/g,' ').replace(/[.\s]+$/,'').trim();if(!d)continue;const q=d.match(/^(\d+)\s*[x×]\s+(.+)$/i),n=q?q[2]:d,k=n.toLowerCase(),o=m.get(k)||{n:n[0].toUpperCase()+n.slice(1),a:0};o.a+=q?+q[1]:1;m.set(k,o)}}
+  return[...m.values()].sort((a,b)=>a.n.localeCompare(b.n,'nl'))}
+// Omes: PV en laadpaal samen op een regel, zoals op de factuur
+function ritTotalen(R){let c=R.cat.map(q=>[...q]);if(/omes/i.test($('rOg').value)){const g=k=>c.find(q=>q[0]==='Aansluiting '+k),a=g('PV'),b=g('Laadpaal'),n=v=>+v.replace(/\./g,'').replace(',','.');if(a&&b){a[0]='Aansluitingen PV / Laadpaal';a[1]=(n(a[1])+n(b[1])).toLocaleString('nl-BE');c=c.filter(q=>q!==b)}}
+  return[...c,['Werkuren',R.uren],['Kilometers',R.km.replace(/\./g,'')]]}
+const ritLeg=()=>['Verplaatsing/Werkuren',kort($('rOg').value).includes('mrsolar')?'Installatie/Vervanging':'Installatie'];
+async function pdfRit(R){await script('jspdf/2.5.1/jspdf.umd.min.js');await letters();
+  const doc=new jspdf.jsPDF({unit:'pt',format:'a4',compress:true});for(const[k,v]of[['normal','n'],['bold','b']]){doc.addFileToVFS(v+'.ttf',DEJAVU[v]);doc.addFont(v+'.ttf','D',k)}
+  const L=30.75,W=564,C=[30.75,137.25,195.75,303,505.5,564],X=C.map(c=>c+4.6),INK='#1b2430',GR='#6b7480',KP='#5b6470',AM='#fff7e8',GN='#eaf8ee';let y;
+  const zet=(g,vet)=>doc.setFont('D',vet?'bold':'normal').setFontSize(g),t=(s,x,yy,g,vet,kl=INK)=>{zet(g,vet).setTextColor(kl).text(String(s),x,yy)},breed=(s,g,vet)=>{zet(g,vet);return doc.getTextWidth(s)},breek=(s,b,g,vet)=>{zet(g,vet);return doc.splitTextToSize(String(s),b)};
+  const vak=(k,a,b,c,d)=>doc.setFillColor(k).rect(a,b,c-a,d-b,'F'),kaart=(h)=>doc.setFillColor('#ffffff').setDrawColor('#e5e8ec').setLineWidth(.75).roundedRect(L-.4,y-.4,W-L+.8,h+.8,3,3,'FD'),balk=(h,k='#1f2733')=>{doc.setFillColor(k).roundedRect(L,y,W-L,h,3,3,'F').rect(L,y+5,W-L,h-5,'F')};
+  const grond=()=>vak('#f3f4f6',19.5,19.5,575.2,822.7),nieuw=()=>{doc.addPage();grond();y=30};grond();
+  t('Werkoverzicht',L,45.7,15,1);t(R.sub,L,57.8,8.5,0,KP);const G=ritLeg();let lx=L;G.forEach((n,i)=>{doc.setFillColor('#ffffff').setDrawColor(i?'#3fbf73':'#e5a02d').setLineWidth(1).roundedRect(lx+.5,65.1,5.6,5.6,1,1,'FD');t(n,lx+10.5,70.6,7.8,0,'#3c4653');lx+=10.5+breed(n,7.8)+10.7});y=77.25;
+  for(const d of ritRegels(R)){const rij=d.rij.map(l=>{const v=breek(l.van,97,8.2,1),n=breek(l.naar,98,8.2,1),o=pdfDoel(l.x,breek,189,8);return{l,v,n,o,h:Math.max(24.75,5+9.7*o.length,5.2+9.6*v.length+(l.vp?10:0),5.2+9.6*n.length+(l.np?10:0))}});
+    let i=0;while(i<rij.length){let n=0,h=29.25;while(i+n<rij.length&&h+rij[i+n].h<=790){h+=rij[i+n].h;n++}
+      if(y+h>820&&y>30.1)nieuw();kaart(h);balk(16.5);t(dagVol(d.datum),36.75,y+11.7,9.5,1,'#ffffff');let x=W-6;
+      for(const[k,v,na]of[['Afstand: ',som(d.x,'km')+' km',''],['Dagtotalen: ',uur(som(d.x,'tijd')),' uren']]){if(na){x-=breed(na,7.8);t(na,x,y+11.6,7.8,0,'#cfd6de')}x-=breed(v,9,1);t(v,x,y+11.6,9,1,'#ffffff');x-=breed(k,7.8);t(k,x,y+11.6,7.8,0,'#cfd6de');x-=10.5}
+      y+=16.5;vak('#fafbfc',L,y,W,y+12.75);doc.setCharSpace(.3);['VAN','REISTIJD','NAAR','DOEL','WERKUREN'].forEach((k,q)=>t(k,X[q],y+9,6.5,1,KP));doc.setCharSpace(0);vak('#e5e8ec',L,y+12,W,y+12.75);y+=12.75;
+      for(const{l,v,n:nn,o,h:H}of rij.slice(i,i+n)){vak(AM,C[1],y,C[2],y+H);vak(AM,C[4],y,C[5],y+H);if(l.groen)vak(GN,C[2],y,C[4],y+H);
+        v.forEach((q,k)=>t(q,X[0],y+10.5+9.6*k,8.2,1));if(l.vp)t(l.vp,X[0],y+19.6+9.6*(v.length-1),7.2,0,GR);nn.forEach((q,k)=>t(q,X[2],y+10.5+9.6*k,8.2,1));if(l.np)t(l.np,X[2],y+19.6+9.6*(nn.length-1),7.2,0,GR);
+        let a=X[1];for(const[q,vet]of[['→ ',0],[duur(l.x.reis),1],[' →',0]]){t(q,a,y+10,8,vet);a+=breed(q,8,vet)}t(`(${l.x.km} km)`,X[1],y+20.4,7.6,0,GR);
+        o.forEach((q,k)=>{const yy=y+10+9.7*k;if(q.str)t('–',X[3],yy,8);t(q.s,X[3]+(q.dx||0),yy,8,q.vet)});t(l.werk,X[4],y+10,8);if(l.extra)t(l.extra,X[4],y+19,7.2,0,'#8a5a00');vak('#edf0f3',L,y+H-.75,W,y+H);y+=H}
+      i+=n;y+=3.75}}
+  const T=ritTotalen(R),M=materiaal(R.D.flatMap(d=>d.x)),mr=Math.ceil(M.length/3),mh=M.length?17.25+8+11.3*mr+4+3.75:0,cw=(W-L)/T.length,vol=T.length>6,pad=vol?5:7.5;
+  const lab=T.map(([k])=>breek(k,cw-pad-3,vol?6.2:6.8,1)),lh=Math.max(...lab.map(q=>q.length)),th=18+14.6+8.3*lh+10;if(y+th+3.75+mh>820)nieuw();else y+=T.length?Math.min(6,820-y-th-mh-3.75):0;
+  kaart(th);balk(18);t('Totalen',37.6,y+12.6,9.5,1,'#ffffff');T.forEach(([k,v],q)=>{const x=L+cw*q+pad;lab[q].forEach((z,m)=>t(z,x,y+29.3+8.3*m,vol?6.2:6.8,1,KP));t(v,x,y+42.6+8.3*(lab[q].length-1),vol?10.5:12,1);if(q)vak('#edf0f3',L+cw*q-.4,y+18,L+cw*q+.4,y+th)});y+=th+3.75;
+  if(M.length){kaart(mh-3.75);balk(17.25,'#3c4653');t('Extra materialen',37.6,y+11.8,9,1,'#ffffff');M.forEach((o,q)=>{const x=38.25+176.7*Math.floor(q/mr),yy=y+30.2+11.3*(q%mr),a=o.a+'×';t(a,x,yy,8.3,1);t(breek(o.n,150,8.3)[0],x+breed(a,8.3,1)+5,yy,8.3)})}
+  return doc.output('blob')}
+const letters=async()=>{if(!window.DEJAVU)await new Promise((ok,nee)=>{const e=document.createElement('script');e.src='lettertype.js';e.onload=ok;e.onerror=()=>nee(new Error('lettertype'));document.head.append(e)})};
+function rapport(){$('rSw').hidden=!kort($('rOg').value).includes('mrsolar');$('rVrij').hidden=$('rP').value!=='v';$('rM').parentElement.hidden=/[va]/.test($('rP').value);const R=rData();$('pdf').disabled=!R.D.length;
+  $('rNo').hidden=!R.open;$('rNo').textContent=`Let op: ${R.open} ${R.open===1?'rit':'ritten'} in deze periode ${R.open===1?'heeft':'hebben'} nog geen opdrachtgever en ${R.open===1?'staat':'staan'} niet in dit rapport.`;
+  const leeg=R.D.flatMap(d=>d.x).filter(mist).length;if(leeg){$('rNo').hidden=false;$('rNo').textContent=(R.open?$('rNo').textContent+' ':'')+`Nog aan te vullen in dit rapport: ${leeg} ${leeg===1?'opdracht':'opdrachten'} zonder klantnaam of omschrijving.`}
+  const nD=R.D.length,nO=R.D.flatMap(d=>d.x).filter(isOpdr).length;$('rTel').textContent=!nD?'Geen opdrachten voor deze keuze. Kies een andere periode of opdrachtgever.':`In dit rapport: ${nD} ${nD===1?'dag':'dagen'} en ${nO} ${nO===1?'opdracht':'opdrachten'}.`}
+const naam=(R,ext)=>`Werkoverzicht ${$('rOg').value}${perKlant()&&ext==='pdf'?' per klant':''} ${$('rQ').value} ${R.a} tot ${R.b}`.replace(/[^\p{L}\d ._-]/gu,' ').replace(/\s+/g,' ').trim()+'.'+ext;
+async function volUit(){if(document.fullscreenElement){volZelf=true;try{await document.exitFullscreen()}catch{volZelf=false}}}
+async function bewaar(filename,data){await volUit();const d=await window.claude?.use?.('downloads');if(!d)return meld('Downloaden lukt hier niet. Open de app in je browser.');try{await d.save({filename,data});meld('Rapport klaar.')}catch(e){if(e?.code!=='declined')meld('Bewaren lukte niet: '+(e?.message||''))}}
+$('pdf').onclick=async()=>{const R=rData();$('pdf').disabled=true;meld('PDF wordt gemaakt…',true);try{await bewaar(naam(R,'pdf'),await(perKlant()?pdfKlant:pdfRit)(R))}catch(e){meld('PDF maken lukte niet. Controleer je verbinding en probeer opnieuw.')}$('pdf').disabled=false};
+for(const i of['rS','rOg','rM','rP','rVan','rTot','rQ'])$(i).addEventListener('input',rapport);
+
+/* inladen */
+const openFile=()=>{if(demo)return meld('Stop eerst het voorbeeld.');if(mag()){$('file').value='';$('file').click()}};
+$('btnIn').onclick=openFile;
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;meld('Bestand lezen…',true);
+  try{const buf=await f.arrayBuffer();e.target.value='';await script('xlsx/0.18.5/xlsx.full.min.js');const wb=/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder().decode(buf),{type:'string',raw:true}):XLSX.read(buf);
+    kop=zoekKop(wb.SheetNames.map(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null})));meld('');
+    $('inOg').innerHTML=opts('Automatisch herkennen');const k=kop.rows[kop.i]||[];
+    $('maps').innerHTML=Object.keys(VELD).map(v=>`<label>${VELD[v][0]}<select id="m-${v}" data-m="${v}"><option value="-1">Niet in bestand</option>${Array.from(k,(c,i)=>`<option value="${i}"${kop.map[v]===i?' selected':''}>${esc(c??'Kolom '+(i+1))}</option>`).join('')}</select></label>`).join('');
+    $('inMap').open=kop.map.datum===undefined&&kop.map.start===undefined||kop.map.naar===undefined;voorb();$('dIn').showModal()
+  }catch(x){meld('Dit bestand kon ik niet lezen. Kies een Excel- of CSV-export.')}};
+function voorb(){const U=naarDagen(kop,$('inOg').value),r=U.dagen[0]?.ritten[0];$('inOk').disabled=!U.n;
+  $('inInfo').textContent=U.n?`Ritten: ${U.n}, dagen: ${U.dagen.length}. Periode: ${perTekst(U.dagen[0].datum,U.dagen.at(-1).datum)}.${U.prive?` Privéritten weggelaten: ${U.prive}.`:''}${U.over?` Andere regels overgeslagen, zoals totalen: ${U.over}.`:''}`:'Ik herken nog geen ritten. Kies hieronder welke kolom wat is.';
+  $('inVb').hidden=!r;if(r)$('inVb').textContent=`Eerste rit: ${dagNaam(U.dagen[0].datum)} ${r.start}, van ${r.van||'?'} naar ${r.naar||'?'}. Doel: ${r.doel||'leeg'}. ${r.km.toLocaleString('nl-BE')} km, reistijd ${uur(r.reis)}${r.stop!=null?', ter plaatse '+uur(r.stop):''}.`;return U}
+$('maps').onchange=e=>{kop.map[e.target.dataset.m]=+e.target.value;voorb()};$('inOg').onchange=voorb;
+$('inOk').onclick=async()=>{if(!mag())return;const U=voorb();$('dIn').close();let i=0;try{for(const d of U.dagen){const s=voegSamen(dagen.get(d.datum),d);meld(`Bewaren, dag ${++i} van ${U.dagen.length}…`,true);await schrijf('dagen/'+d.datum,s);dagen.set(d.datum,s)}
+    naar(U.dagen.at(-1).datum);tab='lijst';$('rM').value=`${per.y}-${p2(per.m)}`;$('rP').value=String(per.h);teken();meld(`Ingeladen: ${U.n} ritten.`)}catch(e){teken();meld(`Gestopt bij dag ${i}: ${e?.message||'fout'}. Laad het bestand gerust opnieuw in, er komen geen dubbels.`,true)}};
+
+/* bewerken */
+const EV={eStart:'start',eOg:'og',eKlant:'klant',eDoel:'doel',eVan:'van',eNaar:'naar',eReis:'reis',eStop:'stop',eKmr:'km'};
+/* omschrijving kiezen */
+const STD={omv:[['Huawei','3K-LB0','3,68K-LB0','4,6K-LB0','6KTL-M1','8K-MAP0','10K-MAP0'],['SAJ','HS3-5K-S2','HS3-6K-T2','EK60-5K-LS2','AS2-5K','AS2-10K-T2','HS2-5K','HS2-6K-T2'],['Solis','S5-5K','S6-5K','S6-10K','RHI-3,6K','RHI-5K'],['Growatt','MIN 5000TL-XH2','MIC-750TL-X'],['Fronius','Primo Gen24 4.0','Primo Gen24 5.0'],['SolarEdge','SE3000H','SE5000H'],['SMA'],['Enphase']].map(([n,...t])=>({n,t})),
+  batm:[['Huawei','5','7','10','14','15','21'],['SAJ','5','10','15','16','20','25'],['BYD','5,1','7,7','8,3','10,2','11','12,8','13,8','16,6','19,3','22,1'],['Pylontech','4,8','9,6','14,4'],['Growatt','5','10','15','20'],['Enphase','5','10','15'],['Fronius','6,3','9,6','12,6','15,8']].map(([n,...t])=>({n,t})),lp:['Smappee EV Wall','Alfen Eve Single','Alfen Eve Double','Huawei Smart Charger'],em:['E-Meter','EMMA','Envoy S-Metered'],ems:['Flexiobox','GRNRG','Lewiz'],bu:['Back-up Kastje','Smartguard 63A S0/T0','Fronius Back-up Controller 3PN 35A'],
+  mat:[{n:'Automaat 2P',p:'2P-',t:['10A','16A','20A','25A','32A','40A','50A','63A']},{n:'Automaat 4P',p:'4P-',t:['16A','20A','25A','32A','40A','50A','63A']},{n:'Diff. 2P',p:'Diff. 2P-',t:['40A-30ma','40A-300ma','63A-30ma','63A-300ma']},{n:'Diff. 4P',p:'Diff. 4P-',t:['40A-30ma','40A-300ma','63A-30ma','63A-300ma']},{n:'Zekeringskast',p:'Zekeringskast ',t:['4mod','8mod','12mod','18mod','24mod','36mod']},{n:'Stopcontact',p:'Stopcontact ',t:[]}],
+  werk:[{n:'DNV',s:' - ',top:true,w:['Nazicht installatie','Nazicht laadpaal','Nazicht batterij','Aansluiting EMMA aanpassen','Monitoring','Updates','Foutzoeken','Nazicht metingen','Netwerkconnectie','Uitleg app','GST plaatsen','PV-meter plaatsen','Kabelgootjes plaatsen','Dongle plaatsen','Dongle vervangen','Laadkabel vervangen','PV-meter vervangen','EMMA plaatsen','Afkeuring oplossen','Niemand aanwezig']},{n:'Bespreking',s:' - ',top:true,w:[]},{n:'Laden en Lossen',s:' + ',top:true,w:['Bespreking','Toolboxmeeting']},
+    {n:'Nazicht',s:' ',w:['installatie','laadpaal','batterij','metingen','Lewiz','GRNRG','foutzoeken','updates','uitleg app']},{n:'Afwerking',s:' ',w:['kabeltraject','kabelgoot','E-meter','laadpaal','opstart','Monitoring']},{n:'Technisch plaatsbezoek',s:' - ',w:[]},{n:'Niemand aanwezig',s:' - ',w:[]},{n:'Einde',s:' - ',w:[]}]};
+// Eerst was er een gezamenlijke kWh-lijst (bat) en merken als tekst; die blijven leesbaar.
+const keuze=()=>{const k={...STD,...inst.keuze};if(k.batm.some(x=>typeof x==='string')){const eig=(k.bat||[]).filter(v=>!['5','7','9,6','10','14','15','16','21','25'].includes(v));k.batm=k.batm.map(n=>typeof n==='string'?{n,t:[...(STD.batm.find(o=>o.n===n)||{t:[]}).t,...eig]}:n)}delete k.bat;return k};
+const STDW=new Set(STD.werk.flatMap(o=>o.w));
+const CAT={omv:'Omvormer',bat:'Batterij',lp:'Laadpaal',em:'E-Meter/EMS',bu:'Back-up'};
+let OMV,BATM,LPN,GROEP,ONDER,SOORT,GR2;
+function laadKeuze(){const k=keuze();OMV=Object.fromEntries(k.omv.map(o=>[o.n,o.t]));BATM=Object.fromEntries(k.batm.map(o=>[o.n,o.t]));LPN=k.lp;GROEP={em:[...k.em,...k.ems],bu:k.bu};ONDER=[...GROEP.em,...GROEP.bu,'Monitoring'];
+  SOORT={Installatie:{d:1},Vervanging:{d:1,cat:['omv','bat'],o:['Monitoring']},'Enkel omv':{d:1,enkel:1,cat:['omv'],o:['Monitoring']}};for(const o of k.werk)SOORT[o.n]=o.w.length?{w:o.w,v:o.n+o.s}:{};GR2=k.werk.filter(o=>o.top).map(o=>o.n)}
+laadKeuze();
+const EXTRA=['15min','30min','45min','1u','1u30','2u','2u30','3u','4u'];
+const GR1=['Installatie','Vervanging','Enkel omv'];let M=null,vorig=null,meer=false;
+const rang=o=>({omv:0,bat:1,lp:6})[o.cat]??(o.n==='Monitoring'?9:3+ONDER.indexOf(o.n)/1000);
+const deelNaam=o=>{const v=(o.vrij||o.type||'').trim();if(o.cat==='omv')o.n=o.merk?(o.merk+' '+v).trim():v||'Omvormer';if(o.cat==='bat')o.n=['Batt.',o.merk,v&&v.replace(/\s*kwh$/i,'')+'Kwh'].filter(Boolean).join(' ');if(o.cat==='lp')o.n=!v?'Laadpaal':/^huawei smart\s?charger/i.test(v)?v:'Laadpaal '+v};
+const deelTekst=o=>(o.aantal>1?o.aantal+'x ':'')+o.n+(M.s==='Enkel omv'&&o.cat==='omv'?' (Enkel omv)':'')+(o.aantal===.5?' (1/2)':'');
+function tekstVan(){const c=SOORT[M.s];let t=M.s;if(c.d){const L=[...M.delen].sort((a,b)=>rang(a)-rang(b)).map(deelTekst);t=((c.enkel?'Installatie':M.s)+' '+L.join(M.s==='Vervanging'?' + ':' - ')).trim()}
+  else if(c.w){const W=c.w.filter(x=>M.werk.has(x)).map((x,i)=>i&&STDW.has(x)&&/^[A-Z][a-z]/.test(x)&&!/^(Lewiz|Monitoring|Bespreking|Toolbox)/.test(x)?x[0].toLowerCase()+x.slice(1):x);t=W.length?c.v+W.join(' + '):M.s}
+  if(M.wie)t+=` (Met ${M.wie[0].toUpperCase()+M.wie.slice(1)})`;if(c.d&&M.extra)t+=` (+${M.extra}${M.reden?' '+M.reden.replace(/[()]/g,''):''})`;if((c.d||c.w)&&matTekst())t+=' - Extra materiaal: '+matTekst();return t}
+// zelf getypte tekst die een knop zou overschrijven, blijft terug te halen
+function maakTekst(){const nu=$('eDoel').value;if(nu.trim()&&nu!==M.laatst)vorig=nu;$('eDoel').value=M.laatst=tekstVan()}
+const chip=(k,v,aan,t)=>`<button type="button" data-${k}="${esc(v)}" aria-pressed="${!!aan}">${esc(t||v)}</button>`;
+// Extra materiaal: soort kiezen, dan het type; elk stuk heeft een aantal
+const matTekst=()=>[...M.mat.map(o=>(o.a>1?o.a+'x ':'')+o.n),...(M.matV?[M.matV]:[])].join(', ');
+function matBlok(){const L=keuze().mat,V=L[M.matS],n=M.mat.reduce((t,o)=>t+o.a,0);
+  return`<div class="mat"><button type="button" id="bMk" data-matopen aria-expanded="${!!M.matO}">Extra materiaal${n?` (${n})`:''}<span>${M.matO?'▴':'▾'}</span></button>${!M.matO?'':`<div class="groot${V?' een':''}">${L.map((o,i)=>V&&i!==M.matS?'':chip('mats',i,M.matS===i||M.mat.some(m=>m.s===o.n),o.n)).join('')}</div>${V&&V.t.length?`<div class="verf"><p>${esc(V.n)}: welk type?</p><div class="chips">${V.t.map(t=>chip('matt',t,M.mat.some(m=>m.n===V.p+t))).join('')}</div><div class="row"><button type="button" data-matklaar>Klaar</button></div></div>`:''}`}
+    <div>${M.mat.map((o,i)=>`<div class="deel"><b>${esc(o.n)}</b><button type="button" data-mmin="${i}" aria-label="Minder"${o.a<2?' disabled':''}>−</button><span class="tal">${o.a}x</span><button type="button" data-mplus="${i}" aria-label="Meer">+</button><button type="button" data-muit="${i}" aria-label="${esc(o.n)} weghalen">×</button></div>`).join('')}</div>${M.matO||M.matV?`<label>Ander materiaal<input id="bMat" autocomplete="off" placeholder="Bv. 10m kabel" value="${esc(M.matV)}"></label>`:''}</div>`}
+// GRNRG en Lewiz worden niet voor Mr Solar geplaatst
+const nietSolar=x=>/grnrg|lewiz/i.test(x)&&kort($('eOg').value).includes('mrsolar');
+$('eOg').addEventListener('change',()=>{if(M)bTeken()});
+function bTeken(){const knop=k=>chip('s',k,M?.s===k),rest=Object.keys(SOORT).filter(k=>!GR1.includes(k)&&!GR2.includes(k)),een=GR1.includes(M?.s);if(rest.includes(M?.s))meer=true;const dicht=!!M&&!M.kies,toon=L=>dicht?L.filter(k=>k===M.s):L;$('bS1').innerHTML=toon(GR1).map(knop).join('');$('bS2').innerHTML=toon([...GR2,...(meer?rest:[])]).map(knop).join('')+(dicht||meer||!rest.length?'':'<button type="button" data-meer>Meer…</button>');$('bG1').hidden=dicht&&!een;$('bG2').hidden=dicht&&een;$('bS1').classList.toggle('een',dicht);$('bS2').classList.toggle('een',dicht);$('bG1').className=een?'aan':'';$('bG2').className=M&&!een?'aan':'';$(een?'bG1':'bG2').append($('bD'));const c=M&&SOORT[M.s];$('bD').hidden=!c||(!c.d&&!c.w);$('bTerug').hidden=!vorig;if(!c||(!c.d&&!c.w))return;
+  const V=M.open&&M.delen.find(d=>d.cat===M.open),vrij=(t,m)=>`<input id="bVrij" aria-label="${t}" placeholder="${t}" value="${esc(V.vrij||'')}"${m||''}>`;
+  $('bD').innerHTML=(c.d?`<div class="groot${M.open?' een':''}">${Object.entries(CAT).filter(([k])=>(!c.cat||c.cat.includes(k))&&(!M.open||k===M.open)).map(([k,n])=>chip('cat',k,M.delen.some(d=>GROEP[k]?GROEP[k].includes(d.n):d.cat===k),n)).join('')}${(M.open?[]:c.o||['Monitoring']).map(x=>chip('o',x,M.delen.some(d=>d.n===x))).join('')}</div>
+    ${GROEP[M.open]?`<div class="verf"><p>${M.open==='em'?'Welke E-Meter of EMS?':'Welke back-up?'}</p><div class="chips">${GROEP[M.open].filter(x=>!nietSolar(x)||M.delen.some(d=>d.n===x)).map(x=>chip('o',x,M.delen.some(d=>d.n===x))).join('')}</div><div class="row"><button type="button" data-klaar>Klaar</button></div></div>`:!V?'':`<div class="verf">${V.cat==='omv'?`<p>Welke omvormer?</p><div class="chips${V.merk&&!M.merken?' een':''}">${Object.keys(OMV).filter(x=>!V.merk||M.merken||x===V.merk).map(x=>chip('merk',x,V.merk===x)).join('')}</div>${V.merk?`${OMV[V.merk].length?`<div class="chips">${OMV[V.merk].map(x=>chip('type',x,V.type===x)).join('')}</div>`:''}${vrij('Ander type')}`:''}`:V.cat==='bat'?`<p>Welk merk?</p><div class="chips${V.merk&&!M.merken?' een':''}">${Object.keys(BATM).filter(x=>!V.merk||M.merken||x===V.merk).map(x=>chip('merk',x,V.merk===x)).join('')}</div>${V.merk?`<p>Hoeveel kWh?</p>${BATM[V.merk].length?`<div class="chips">${BATM[V.merk].map(x=>chip('type',x,V.type===x,x+' kWh')).join('')}</div>`:''}`:''}${vrij('Andere kWh',' inputmode="decimal"')}`:`<p>Welke laadpaal?</p><div class="chips">${LPN.map(x=>chip('type',x,V.type===x)).join('')}</div>${vrij('Andere laadpaal')}`}<div class="row"><button type="button" data-klaar>Klaar</button></div></div>`}
+    <div>${M.delen.map((o,i)=>{return`<div class="deel"><b data-naam="${i}">${esc(o.n)}</b><button type="button" data-min="${i}" aria-label="Minder"${o.aantal===.5?' disabled':''}>−</button><span class="tal">${String(o.aantal).replace('.',',')}x</span><button type="button" data-plus="${i}" aria-label="Meer">+</button><button type="button" data-uit="${i}" aria-label="${esc(o.n)} weghalen">×</button></div>`}).join('')}</div>
+    <div class="row"><label>Extra tijd<select id="bEx"><option value="">Geen</option>${EXTRA.map(x=>`<option${M.extra===x?' selected':''}>${x}</option>`).join('')}</select></label><label${M.extra?'':' hidden'}>Reden<input id="bRe" value="${esc(M.reden)}" placeholder="Bv. kabeltraject"></label></div>`
+    :`<div class="chips">${c.w.filter(x=>!nietSolar(x)||M.werk.has(x)).map(x=>chip('w',x,M.werk.has(x))).join('')}</div>`)+`${matBlok()}<label>Samen met (optioneel)<input id="bWie" autocomplete="off" placeholder="Naam" value="${esc(M.wie)}"></label>`}
+// Bekende klanten: eerst zelfde adres of gemeente, bij typen op naam of projectnummer.
+// projectnummer en naam staan apart op het scherm, maar worden samen bewaard als "P001234 - Naam"
+const pNet=t=>{const c=t.trim().replace(/\s/g,''),m=c.match(/^p?(\d+)$/i);return m?'P'+m[1].padStart(6,'0'):c.toUpperCase()};
+const kSplits=()=>{const v=$('eKlant').value.trim(),m=v.match(/^(P\d{3,})\s*(?:[-–]\s*)?(.*)$/i);$('eP').value=m?m[1].toUpperCase():'';$('eN').value=m?m[2]:v};
+const kSamen=()=>{const m=$('eN').value.match(/^\s*(P\d{3,})\s*[-–]\s*(.*)$/i);if(m){$('eP').value=m[1].toUpperCase();$('eN').value=m[2]}$('eKlant').value=[pNet($('eP').value),$('eN').value.trim()].filter(Boolean).join(' - ');kTeken()};
+function kTeken(){const qp=$('eP').value.replace(/\D/g,''),qn=$('eN').value.trim().toLowerCase(),q=qp||qn,past=k=>{const m=k.match(/^P(\d+)\s*(?:[-–]\s*)?(.*)$/i);return(!qp||!!m&&m[1].includes(qp))&&(!qn||(m?m[2]:k).toLowerCase().includes(qn))},n=$('eNaar').value.trim().toLowerCase(),g=post($('eNaar').value),m=new Map();
+  for(const d of dagen.values())for(const r of d.ritten)if(r.klant&&(!ogSlot||!ogKeus||r.og===ogKeus)){const a=String(r.naar||'').toLowerCase(),z=m.get(r.klant)||{p:0,d:''};z.p=Math.max(z.p,n&&(a===n||a.endsWith(', '+n))?2:g&&post(r.naar)===g?1:0);if(d.datum>z.d)z.d=d.datum;m.set(r.klant,z)}
+  const L=m.has($('eKlant').value.trim())?[]:[...m].filter(([k,z])=>q?past(k):z.p).sort((a,b)=>b[1].p-a[1].p||b[1].d.localeCompare(a[1].d)).slice(0,5);$('eK').innerHTML=L.map(([k])=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}
+$('eP').oninput=$('eN').oninput=kSamen;$('eP').onchange=()=>{$('eP').value=pNet($('eP').value);kSamen()};$('eNaar').oninput=kTeken;$('eK').onclick=e=>{const k=e.target.dataset.k;if(!k)return;$('eKlant').value=k;kSplits();const g=gemeentes().get(k);if(!$('eNaar').value.trim()&&g)$('eNaar').value=g;kTeken()};
+// Leest een omschrijving terug naar de knoppen. Lukt dat niet volledig (vrije tekst), dan blijft er niets aangeduid en blijft de tekst onaangeroerd.
+function leesKeuze(t){t=t.trim().replace(/\s+/g,' ');if(!t)return null;const k0=x=>x.toLowerCase(),vind=(L,x)=>L.find(y=>k0(y)===k0(x));
+  const N={s:'',delen:[],werk:new Set(),wie:'',extra:'',reden:'',open:'',mat:[],matV:'',matO:false,matS:-1};let m;
+  if(m=t.match(/^(.*?) - Extra materiaal: (.+)$/i)){t=m[1];const los=[];for(const d of m[2].split(', ')){const q=d.match(/^(?:(\d+)x )?(.+)$/),o=keuze().mat.find(o=>o.t.length?o.t.some(y=>k0(o.p+y)===k0(q[2])):k0(o.n)===k0(q[2]));if(o)N.mat.push({n:o.t.length?o.p+o.t.find(y=>k0(o.p+y)===k0(q[2])):o.n,s:o.n,a:+q[1]||1});else los.push(d)}N.matV=los.join(', ')}
+  if(m=t.match(/^(.*?) \(\+(\S+)(?: ([^()]*))?\)$/)){if(!EXTRA.includes(m[2]))return null;t=m[1];N.extra=m[2];N.reden=m[3]||''}
+  if(m=t.match(/^(.*?) \(met ([^()]+)\)$/i)){t=m[1];N.wie=m[2]}
+  if(m=t.match(/^(installatie|vervanging)(?: (.+))?$/i)){const verv=/^v/i.test(m[1]);N.s=verv?'Vervanging':/\(enkel omv\)/i.test(t)?'Enkel omv':'Installatie';const c=SOORT[N.s];
+    for(const d of m[2]?m[2].split(verv?' + ':' - '):[]){const q=d.match(/^(?:(\d+)x )?(.+?)( \(enkel omv\))?( \(1\/2\))?$/i);if(!q||q[1]&&q[4]||!!q[3]!==(N.s==='Enkel omv'&&!vind(ONDER,q[2])))return null;
+      if(/[()]|-$/.test(q[2]))return null;const n=q[2],o={aantal:q[4]?.5:+q[1]||1},vast=vind(ONDER,n);let b;const na=(L,w)=>Object.keys(L).find(y=>k0(w)===k0(y)||k0(w).startsWith(k0(y)+' ')),zet=(L,r)=>{const y=vind(L,r);if(y)o.type=y;else if(r)o.vrij=r};
+      if(vast)o.n=vast;
+      else if(b=n.match(/^batt\.?(?: (.*))?$/i)){o.cat='bat';let r=b[1]||'';const k=na(BATM,r);if(k){o.merk=k;r=r.slice(k.length).trim()}r=r.replace(/\s*kwh$/i,'');zet(k?BATM[k]:[],r)}
+      else if(/^laadpaal\b/i.test(n)||vind(LPN,n)){o.cat='lp';zet(LPN,vind(LPN,n)||n.replace(/^laadpaal\s*/i,''))}
+      else{o.cat='omv';const k=na(OMV,n);if(k){o.merk=k;zet(OMV[k],n.slice(k.length).trim())}else if(k0(n)!=='omvormer'){delete o.cat;o.n=n}}
+      if(o.cat){deelNaam(o);if(k0(o.n)!==k0(n))o.n=n}
+      N.delen.push(o)}
+    return N}
+  for(const k in SOORT){const c=SOORT[k];if(c.d)continue;if(k0(t)===k0(k)){N.s=k;return N}
+    if(c.w&&k0(t).startsWith(k0(c.v))){const W=t.slice(c.v.length).split(' + ').map(d=>vind(c.w,d));if(W.every(Boolean)){N.s=k;W.forEach(w=>N.werk.add(w));return N}}}
+  return null}
+// Alleen overnemen als de knoppen precies dezelfde tekst opleveren (volgorde en hoofdletters mogen verschillen), zodat er nooit iets verdwijnt.
+function herken(t){const N=leesKeuze(t);if(!N)return null;const oud=M,z=x=>x.toLowerCase().split(/[\s+-]+/).filter(Boolean).sort().join(' ');M=N;const gelijk=z(tekstVan())===z(t);M=oud;if(!gelijk)return null;N.laatst=t;N.oud=true;return N}
+function bNieuw(){laadKeuze();M=herken($('eDoel').value);vorig=null;meer=false;bTeken()}
+$('bS1').onclick=$('bS2').onclick=e=>{if('meer'in e.target.dataset){meer=true;return bTeken()}const k=e.target.dataset.s;if(!k)return;if(M?.s===k){M.kies=!M.kies;return bTeken()}if((!M||M.oud)&&$('eDoel').value.trim())vorig=$('eDoel').value;M={laatst:$('eDoel').value,s:k,delen:SOORT[k].d&&M?.delen||[],werk:new Set(),wie:M?.wie||'',extra:'',reden:'',open:'',mat:M?.mat||[],matV:M?.matV||'',matO:false,matS:-1};if(!SOORT[k].d&&!SOORT[k].w)M.wie='';M.open='';if(SOORT[k].cat)M.delen=M.delen.filter(o=>o.cat?SOORT[k].cat.includes(o.cat):SOORT[k].o.includes(o.n));if(SOORT[k].enkel){if(!M.delen.some(o=>o.cat==='omv')){const o={cat:'omv',aantal:1};deelNaam(o);M.delen.push(o)}M.open='omv'}maakTekst();bTeken()};
+$('bTerug').onclick=()=>{$('eDoel').value=vorig;bNieuw()};
+$('bD').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset,D=M.delen;
+  if(x.cat||'klaar'in x)M.merken=false;if('matopen'in x){M.matO=!M.matO;M.matS=-1}else if('matklaar'in x)M.matS=-1;
+  else if(x.mats!==undefined){const i=+x.mats,o=keuze().mat[i];if(o.t.length)M.matS=M.matS===i?-1:i;else{M.matS=-1;const k=M.mat.findIndex(m=>m.n===o.n);k<0?M.mat.push({n:o.n,s:o.n,a:1}):M.mat.splice(k,1)}}
+  else if(x.matt){const o=keuze().mat[M.matS],n=o.p+x.matt,k=M.mat.findIndex(m=>m.n===n);k<0?M.mat.push({n,s:o.n,a:1}):M.mat.splice(k,1)}
+  else if(x.mplus)M.mat[x.mplus].a++;else if(x.mmin)M.mat[x.mmin].a=Math.max(1,M.mat[x.mmin].a-1);else if(x.muit)M.mat.splice(x.muit,1);
+  else if(GROEP[x.cat])M.open=M.open===x.cat?'':x.cat;else if(x.cat){if(!D.some(d=>d.cat===x.cat)){const o={cat:x.cat,aantal:1};deelNaam(o);D.push(o);M.open=x.cat}else M.open=M.open===x.cat?'':x.cat}else if('klaar'in x)M.open='';
+  else if(x.merk||x.type){const o=D.find(d=>d.cat===M.open);if(x.merk&&o.merk===x.merk)M.merken=!M.merken;else if(x.merk){o.merk=x.merk;M.merken=false;if(o.cat==='omv'){o.type='';o.vrij=''}else if(o.type&&o.merk&&!BATM[o.merk].includes(o.type))o.type=''}else{o.type=o.type===x.type?'':x.type;o.vrij='';if(o.type&&(o.cat!=='bat'||o.merk))M.open=''}deelNaam(o)}
+  else if(x.o){const i=D.findIndex(d=>d.n===x.o);i<0?D.push({n:x.o,aantal:1}):D.splice(i,1)}else if(x.w)M.werk.has(x.w)?M.werk.delete(x.w):M.werk.add(x.w);
+  else if(x.plus)D[x.plus].aantal=D[x.plus].aantal<1?1:D[x.plus].aantal+1;else if(x.min)D[x.min].aantal=D[x.min].aantal>1?D[x.min].aantal-1:.5;else if(x.uit){if(D[x.uit].cat===M.open)M.open='';D.splice(x.uit,1)}maakTekst();bTeken()};
+$('bD').onchange=e=>{const t=e.target,v=t.value;if(t.id==='bEx'){M.extra=v;if(!v)M.reden=''}else return;maakTekst();bTeken()};
+$('bD').oninput=e=>{if(e.target.id==='bVrij'){const o=M.delen.find(d=>d.cat===M.open);o.vrij=e.target.value;o.type='';deelNaam(o);$('bD').querySelectorAll('[data-type]').forEach(b=>b.setAttribute('aria-pressed',false));$('bD').querySelector(`[data-naam="${M.delen.indexOf(o)}"]`).textContent=o.n}else if(e.target.id==='bMat')M.matV=e.target.value.trim();else if(e.target.id==='bRe')M.reden=e.target.value.trim();else if(e.target.id==='bWie')M.wie=e.target.value.trim();else return;maakTekst()};
+function openRit(d,id){const r=id?dagen.get(d)?.ritten.find(r=>r.id===id):{};if(!r)return;edit={d,id};$('eT').textContent=id?'Opdracht aanpassen':'Opdracht toevoegen';$('eWeg').hidden=!id;$('eWeg').textContent='Verwijderen';$('eOg').innerHTML=opts('Nog toe te wijzen');$('eDatum').value=d;for(const k in EV)$(k).value=r[EV[k]]??'';if(!id&&ogKeus&&ogKeus!=='?')$('eOg').value=ogKeus;bNieuw();kSplits();kTeken();$('eRit').open=!id;$('eRs').textContent=id?`${dagNaam(d)}${r.start?', '+r.start:''}, ${plaats(r.naar)||'geen adres'}, ${r.km||0} km`:'datum, adres, tijden en kilometers';$('dRit').showModal();$('eT').tabIndex=-1;$('eT').style.outline='none';$('eT').focus();$('dRit').scrollTop=0}
+const zonder=(d,id)=>{const o=dagen.get(d);return{datum:d,ritten:(o?.ritten||[]).filter(r=>r.id!==id)}};
+$('fRit').onsubmit=async e=>{e.preventDefault();if(!mag())return;const{d,id}=edit,nd=$('eDatum').value,o=id?dagen.get(d)?.ritten.find(r=>r.id===id)||{}:{};const r={nota:'',...o,bewerkt:true};
+  for(const k in EV){const v=$(k).value.trim();r[EV[k]]=$(k).type==='number'?(v===''?(k==='eStop'?null:0):+v):v}
+  if(!o.bewerkt||o.eigen)r.eigen=[...new Set([...(o.eigen||[]),...Object.values(EV).filter(k=>(r[k]??'')!==(o[k]??''))])];
+  $('dRit').close();try{const doel=zonder(nd,nd===d?id:null);r.id=id&&nd===d?id:'h'+Date.now().toString(36);const ix=nd===d&&id?dagen.get(d).ritten.findIndex(x=>x.id===id):doel.ritten.length;doel.ritten.splice(ix,0,r);await dagWeg(doel);if(id&&nd!==d)await dagWeg(zonder(d,id));meld('Bewaard.')}catch{}};
+$('eWeg').onclick=async()=>{if($('eWeg').textContent!=='Zeker verwijderen?'){$('eWeg').textContent='Zeker verwijderen?';return}if(!mag())return;$('dRit').close();try{const o=dagen.get(edit.d);await dagWeg(o.ritten.find(r=>r.id===edit.id)?.dn?{datum:edit.d,ritten:o.ritten.map(r=>r.id===edit.id?{...r,verborgen:true,bewerkt:true}:r)}:zonder(edit.d,edit.id));meld('Verwijderd.')}catch{}};
+document.querySelectorAll('[data-dicht]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* instellingen */
+/* keuzelijsten */
+let kzNu=null,kzOpen=new Set(),kzEigen=false;
+const kzLijst=(k,pad)=>{const[a,i,b]=pad.split('.');return b?k[a][i][b]:k[a]},naamVan=x=>typeof x==='string'?x:x.n;
+const kzRij=(pad,L,t)=>`<div class="chips">${L.map((x,i)=>`<span class="it${kzNu===pad+'|'+i?' nu':''}"><button type="button" data-wijs="${pad}|${i}">${esc(naamVan(x))}</button><button type="button" data-weg="${pad}|${i}" aria-label="${esc(naamVan(x))} weghalen">×</button></span>`).join('')||'<span class="hint">Nog leeg</span>'}</div>
+  <form data-pad="${pad}"><input id="kz-${pad.replace(/\./g,'-')}" aria-label="${t}" placeholder="${t}" maxlength="60" autocomplete="off" value="${kzNu?.startsWith(pad+'|')?esc(naamVan(L[+kzNu.split('|')[1]])):''}"><button>${kzNu?.startsWith(pad+'|')?'Wijzigen':'Toevoegen'}</button></form>`;
+function kzVul(){const E=$('kz');if(sl?.aan&&K)return;if(!K){E.innerHTML='';kzNu=null;kzOpen.clear();return}if(!kzEigen&&E.contains(document.activeElement)&&E.innerHTML)return;E.querySelectorAll('details').forEach(d=>d.open?kzOpen.add(d.dataset.id):kzOpen.delete(d.dataset.id));const k=keuze(),blok=(t,h)=>`<div class="blok"><h4>${t}</h4>${h}</div>`,uit=(id,t,h)=>`<details data-id="${id}"${kzOpen.has(id)?' open':''}><summary>${t}</summary>${h}</details>`;
+  E.innerHTML=uit('omv','Omvormers',blok('Merken',kzRij('omv',k.omv,'Nieuw merk'))+k.omv.map((o,i)=>blok('Types van '+esc(o.n),kzRij(`omv.${i}.t`,o.t,'Nieuw type'))).join(''))+uit('bat','Batterijen',blok('Merken',kzRij('batm',k.batm,'Nieuw merk'))+k.batm.map((o,i)=>blok('Aantal kWh van '+esc(o.n),kzRij(`batm.${i}.t`,o.t,'Aantal kWh'))).join(''))+uit('lp','Laadpalen',kzRij('lp',k.lp,'Nieuwe laadpaal'))
+    +uit('em','E-Meter/EMS',blok('Tellen als E-Meter',kzRij('em',k.em,'Nieuwe E-Meter'))+blok('Tellen als EMS',kzRij('ems',k.ems,'Nieuwe EMS')))+uit('bu','Back-up (telt als PV)',kzRij('bu',k.bu,'Nieuw back-upsysteem'))
+    +uit('mat','Extra materiaal',blok('Soorten',kzRij('mat',k.mat,'Nieuwe soort'))+k.mat.map((o,i)=>blok('Types van '+esc(o.n),kzRij(`mat.${i}.t`,o.t,'Nieuw type'))).join(''))
+    +uit('werk','Ander werk',blok('Soorten werk',kzRij('werk',k.werk,'Nieuwe soort'))+k.werk.map((o,i)=>blok(esc(o.n),`<label class="ck"><input type="checkbox" id="kt${i}" data-top="${i}"${o.top?' checked':''}>Meteen tonen, niet onder Meer…</label>`+kzRij(`werk.${i}.w`,o.w,'Nieuwe keuze'))).join(''))
+    +'<div class="row"><button type="button" data-std>Standaardlijsten terugzetten</button></div>'}
+async function kzBewaar(k,t){const tel={...(inst.telnamen||{})};for(const c of['omv','em','ems','bu'])for(const x of k[c]){const n=naamVan(x),oud=Object.keys(tel).find(q=>q.toLowerCase()===n.toLowerCase());if(oud)delete tel[oud];tel[n]=c}
+  try{await instBewaar({keuze:k,telnamen:tel});kzNu=null;laadKeuze();teken();meld(t||'Bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}kzEigen=true;kzVul();kzEigen=false}
+// Verslepen: even vasthouden, dan volgt de naam je vinger. Meteen bewegen blijft gewoon scrollen.
+let sl=null,slKlik=0;
+function slZet(){const{el,g,x,y}=sl;g.style.transform=`translate(${x-sl.dx}px,${y-sl.dy}px)`;const r=[...el.parentNode.children].filter(c=>c!==el).find(c=>{const b=c.getBoundingClientRect();return y<b.top-4||y<=b.bottom+4&&x<b.left+b.width/2})||null;if(r!==el.nextElementSibling)el.parentNode.insertBefore(el,r)}
+function slScrol(){if(!sl?.aan)return;const o=sl.y<70&&sl.y<sl.y0-25?-6:sl.y>innerHeight-110&&sl.y>sl.y0+25?6:0;if(o){scrollBy(0,o);slZet()}requestAnimationFrame(slScrol)}
+function slStart(){const{el}=sl,b=el.getBoundingClientRect(),g=el.cloneNode(true);Object.assign(sl,{aan:true,g,dx:sl.x-b.left,dy:sl.y-b.top});g.className='it smee';g.style.width=b.width+'px';$('kz').append(g);el.classList.add('sgat');navigator.vibrate?.(15);slZet();slScrol()}
+async function slStop(ok){const S=sl;if(!S)return;clearTimeout(S.t);sl=null;if(!S.aan)return;slKlik=Date.now();S.g.remove();S.el.classList.remove('sgat');const pad=S.pad,rij=[...S.el.parentNode.children].map(c=>+c.firstElementChild.dataset.wijs.split('|')[1]);
+  if(ok&&rij.some((n,i)=>n!==i)&&mag()){const k=kopie(),L=kzLijst(k,pad);if(L?.length===rij.length){const N=rij.map(i=>L[i]);L.splice(0,L.length,...N);return kzBewaar(k,'Volgorde bewaard.')}}
+  kzEigen=true;kzVul();kzEigen=false}
+$('kz').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-wijs]');if(!b||!K||sl||e.button)return;sl={id:e.pointerId,el:b.parentNode,pad:b.dataset.wijs.split('|')[0],x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,t:setTimeout(slStart,280)}});
+addEventListener('pointermove',e=>{if(!sl||e.pointerId!==sl.id)return;sl.x=e.clientX;sl.y=e.clientY;if(sl.aan)slZet();else if(Math.hypot(sl.x-sl.x0,sl.y-sl.y0)>10)slStop()});
+addEventListener('pointerup',e=>{if(sl&&e.pointerId===sl.id)slStop(true)});addEventListener('pointercancel',e=>{if(sl&&e.pointerId===sl.id)slStop()});
+addEventListener('touchmove',e=>{if(sl?.aan&&e.cancelable)e.preventDefault()},{passive:false});
+$('kz').addEventListener('contextmenu',e=>{if(e.target.closest('.it'))e.preventDefault()});
+$('kz').addEventListener('click',e=>{if(Date.now()-slKlik<400){e.stopPropagation();e.preventDefault()}},true);
+const kopie=()=>JSON.parse(JSON.stringify(keuze()));
+$('kz').addEventListener('toggle',e=>{const d=e.target.dataset?.id;if(d)e.target.open?kzOpen.add(d):kzOpen.delete(d)},true);
+$('kz').onsubmit=async e=>{e.preventDefault();if(!K||!mag())return;const f=e.target,pad=f.dataset.pad,inp=f.querySelector('input');
+  // tekens die de telling gebruikt om onderdelen te scheiden horen niet in een naam
+  let v=inp.value.replace(/[()]/g,' ').replace(/\s[-+]\s|[,;]\s|\b1\/2\b/g,' ').replace(/\s+/g,' ').trim();const kwh=/^batm\.\d+\.t$/.test(pad);if(kwh)v=v.replace(/\s*kwh$/i,'').replace('.',',');if(!v)return;
+  if(kwh&&!/^\d+(,\d+)?$/.test(v))return meld('Vul een getal in, bijvoorbeeld 10 of 9,6.');
+  if(['omv','em','ems','bu'].includes(pad)&&v.length<2)return meld('Gebruik minstens 2 tekens.');
+  if(pad==='werk'&&/^(installatie|vervanging|enkel omv)/i.test(v))return meld('Installatie, Vervanging en Enkel omv hebben hun eigen knop.');
+  const k=kopie(),L=kzLijst(k,pad),i=kzNu?.startsWith(pad+'|')?+kzNu.split('|')[1]:-1,dub=(pad==='em'||pad==='ems'?[...k.em,...k.ems]:L).filter(x=>x!==(i<0?undefined:L[i]));
+  if(dub.some(x=>naamVan(x).toLowerCase()===v.toLowerCase()))return meld(`${v} staat er al.`);
+  if(i>=0){if(typeof L[i]==='string')L[i]=v;else{L[i].n=v;if(pad==='mat')L[i].p=v+' '}}else L.splice(kwh&&L.some(a=>+a.replace(',','.')>+v.replace(',','.'))?L.findIndex(a=>+a.replace(',','.')>+v.replace(',','.')):L.length,0,pad==='omv'||pad==='batm'?{n:v,t:[]}:pad==='mat'?{n:v,p:v+' ',t:[]}:pad==='werk'?{n:v,s:' - ',top:false,w:[]}:v);
+  await kzBewaar(k,i<0?`${v} toegevoegd.`:'Gewijzigd.')};
+$('kz').onclick=async e=>{const b=e.target.closest('button');if(!b||!K)return;const x=b.dataset;
+  if(x.wijs){kzNu=kzNu===x.wijs?null:x.wijs;const pad=x.wijs.split('|')[0];kzEigen=true;kzVul();kzEigen=false;$('kz-'+pad.replace(/\./g,'-')).focus();return}
+  if('std'in x){if(b.textContent!=='Zeker terugzetten?'){b.textContent='Zeker terugzetten?';return}if(mag())await kzBewaar(JSON.parse(JSON.stringify(STD)),'Standaardlijsten teruggezet.');return}
+  if(x.weg){const[pad,i]=x.weg.split('|'),n=naamVan(kzLijst(keuze(),pad)[i]);if(!b.classList.contains('zeker')){b.classList.add('zeker');b.textContent='Weg?';return}if(!mag())return;const k=kopie();kzLijst(k,pad).splice(+i,1);await kzBewaar(k,`${n} weggehaald.`)}};
+$('kz').onchange=async e=>{const i=e.target.dataset.top;if(i===undefined||!K||!mag())return;const k=kopie();k.werk[i].top=e.target.checked;await kzBewaar(k)};
+const ogKaart=(o,i)=>`<div class="og"><label>Naam<input id="on${i}" data-n value="${esc(o.naam)}"></label><label>Herkenningswoorden, met komma's<input id="ow${i}" data-w value="${esc(o.woorden||'')}"></label><label class="ck"><input id="oi${i}" type="checkbox" data-i ${o.installatie!==false?'checked':''}>Installaties groen, en hun tijd niet meetellen</label><div class="row"><button data-x>Weghalen</button></div></div>`;
+let K=null,vuil=false,ogVuil=false;let tVuil=false;function ogVul(){kzVul();if(!K)$('tar').innerHTML='';else if(!tVuil)$('tar').innerHTML=TAR.map(([k,n],i)=>`<label>${n}<input id="tr${i}" type="number" min="0" step="any" inputmode="decimal" autocomplete="off" value="${esc(inst.tarieven?.[k]??'')}"></label>`).join('');if(K&&!tVuil)tToon();
+  if(!K)$('ogs').innerHTML='';else if(!ogVuil)$('ogs').innerHTML=inst.opdrachtgevers.map(ogKaart).join('')||'<p>Nog geen opdrachtgevers.</p>'}
+function instVul(){ogVul();if(vuil)return;$('iMag').value=inst.magazijn;$('iKm').value=inst.vasteKm||''}
+$('v-inst').addEventListener('input',()=>vuil=true);
+$('ogs').addEventListener('input',()=>ogVuil=true);
+$('ogPlus').onclick=()=>{ogVuil=true;if(!$('ogs').querySelector('.og'))$('ogs').innerHTML='';$('ogs').insertAdjacentHTML('beforeend',ogKaart({naam:''},'n'+Date.now()));$('ogs').lastElementChild.querySelector('input').focus()};
+$('ogs').onclick=e=>{if(e.target.matches('[data-x]')){ogVuil=true;e.target.closest('.og').remove()}};
+async function instBewaar(wijz){const n={...inst,...wijz};await schrijf('instellingen/app',n);inst=n}
+$('iSave').onclick=async()=>{if(!mag())return;try{await instBewaar({magazijn:$('iMag').value.trim(),vasteKm:+$('iKm').value||0});vuil=false;instVul();teken();meld('Instellingen bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}};
+async function ogBewaar(){const L=[...$('ogs').querySelectorAll('.og')].map(k=>({naam:k.querySelector('[data-n]').value.trim(),woorden:k.querySelector('[data-w]').value.trim(),installatie:k.querySelector('[data-i]').checked})).filter(o=>o.naam);await instBewaar({opdrachtgevers:L});ogVuil=false;ogVul();teken()}
+$('tar').addEventListener('input',()=>tVuil=true);
+const tLaatst=()=>(inst.tarievenOud||[]).reduce((m,q)=>q.tot>m?q.tot:m,''),tZelfde=(a,b)=>TAR.every(([k])=>(a?.[k]??null)===(b?.[k]??null)),dagNL=(d,n=0)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return x.toLocaleDateString('nl-BE',{day:'numeric',month:'long',year:'numeric'})};
+// standaard vanaf vandaag, of vanaf morgen als er vandaag al opdrachten zijn
+const tStart=()=>{const n=vandaag(),x=new Date();x.setDate(x.getDate()+1);const d=dagen.get(n)?.ritten?.length?iso(x.getFullYear(),x.getMonth()+1,x.getDate()):n,l=tLaatst();return l>d?l:d};
+function tToon(){$('tVanL').hidden=!inst.tarieven;$('tVan').value=tStart();const O=[...(inst.tarievenOud||[])].sort((a,b)=>a.tot<b.tot?1:-1),g=t=>TAR.filter(([k])=>t?.[k]!=null).map(([k])=>`${k==='uur'?'uur':k==='km'?'km':k} ${t[k].toLocaleString('nl-BE')}`).join(', ')||'geen';
+  $('tOud').hidden=!O.length;$('tOud').innerHTML=O.length?`<b>De tarieven hierboven gelden vanaf ${esc(dagNL(O[0].tot))}.</b>`+O.map(q=>`<br>Tot en met ${esc(dagNL(q.tot,-1))}: ${esc(g(q.t))}`).join(''):''}
+async function tBewaar(){const t={};TAR.forEach(([k],i)=>{const v=$('tr'+i).value;if(v!=='')t[k]=+v});const nu=Object.keys(t).length?t:null,oud=inst.tarievenOud||[],w={tarieven:nu};
+  if(!tZelfde(nu,inst.tarieven)&&inst.tarieven){const van=$('tVan').value||tStart(),l=tLaatst();if(van<l)throw new Error(`kies een datum vanaf ${dagNL(l)}, want toen wijzigden de tarieven al`);if(van!==l)w.tarievenOud=[...oud,{tot:van,t:inst.tarieven}]}
+  await instBewaar(w);tVuil=false;ogVul();teken()}
+$('tSave').onclick=async()=>{if(!K||!mag())return;try{await tBewaar();meld('Tarieven bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}};
+$('ogSave').onclick=async()=>{if(!K||!mag())return;try{await ogBewaar();meld('Opdrachtgevers bewaard.')}catch(e){meld('Niet bewaard: '+(e?.message||''),true)}};
+
+/* automatisch ophalen uit Driversnote */
+let bezig=false,sync=null,laatst=0;
+const vandaag=()=>{const t=new Date();return iso(t.getFullYear(),t.getMonth()+1,t.getDate())};
+const schuif=(d,n)=>{const[y,m,g]=d.split('-').map(Number),t=new Date(y,m-1,g+n);return iso(t.getFullYear(),t.getMonth()+1,t.getDate())};
+function stand(){const S=window.synchroon,t=S.stand.om?new Date(S.stand.om):null;$('stand').textContent=!S.aan()?'Nog niet gekoppeld':S.stand.fout||(S.stand.bezig&&!t?'Gegevens ophalen…':t?`Gelijk met je tablet, ${iso(t.getFullYear(),t.getMonth()+1,t.getDate())===vandaag()?'vandaag':'op '+t.getDate()+' '+MAAND[t.getMonth()]} om ${p2(t.getHours())}:${p2(t.getMinutes())}`:'')}
+const FOUT={geen:['Driversnote is hier niet bereikbaar','Open de app in Claude terwijl je bent ingelogd.'],vorm:['Driversnote antwoordt anders dan verwacht','Je bestaande gegevens zijn niet gewijzigd. Laad voorlopig een Excel-export in.']};
+
+async function roep(mcp,inp){const doe=()=>mcp.callTool('Driversnote','list_trips',inp,{cache:false});try{return await doe()}catch(e){if(!e?.retryable)throw e;await new Promise(r=>setTimeout(r,e.retryAfterMs||900+Math.random()*900));return doe()}}
+// Eerste keer, en daarna wekelijks: alle ritten. Anders enkel de laatste 14 dagen.
+async function haal(alles){
+  if(demo||!mag())return;return synHaal(alles);$('btnSync').disabled=$('syncOud').disabled=true;stand();
+  try{
+    const mcp=await window.claude?.use?.('mcp');if(!mcp)throw{code:'geen'};
+    const tot=vandaag(),vol=!!alles||!sync?.vol||sync.vol<schuif(tot,-7),begin=vol?'2010-01-01':schuif(sync.tot<tot?sync.tot:tot,-14),items=new Map();
+    let after=null,compleet=false;
+    for(let p=0;p<200;p++){const inp={startDate:begin,endDate:tot,first:100,include:['organisation']};if(after)inp.after=after;
+      const x=(await roep(mcp,inp)).payload;if(!Array.isArray(x?.items))throw{code:'vorm'};
+      x.items.forEach(t=>items.set(String(t.id),t));const g=x.pagination;if(g?.total>100)$('stand').textContent=`Ritten ophalen, ${items.size} van ${g.total}…`;if(!g)throw{code:'vorm'};if(!g.hasMore){compleet=true;break}
+      if(!g.nextCursor||g.nextCursor===after)throw{code:'vorm'};after=g.nextCursor}
+    if(!compleet)throw{code:'vorm'};if(demo)return;
+    const nieuw=new Map(vanDriversnote([...items.values()]).dagen.map(d=>[d.datum,d])),plaatsVan=new Map(),elders=new Map();
+    for(const d of nieuw.values())for(const r of d.ritten)plaatsVan.set(r.dn,d.datum);
+    for(const d of dagen.values())for(const r of d.ritten)if(r.dn&&r.bewerkt)elders.set(r.dn,d.datum);
+    // Een opgehaalde rit verdwijnt hier als hij in Driversnote gewist, prive gemaakt of naar een andere dag verplaatst is.
+    const verdwenen=d=>o=>o.dn&&!o.bewerkt&&(!items.has(o.dn)||items.get(o.dn).tripType==='private'||(plaatsVan.has(o.dn)&&plaatsVan.get(o.dn)!==d));
+    const lijst=new Set([...nieuw.keys(),...[...dagen.keys()].filter(d=>d>=begin&&d<=tot)]);let n=0;
+    for(const d of[...lijst].sort()){const N=nieuw.get(d)||{datum:d,ritten:[]};N.ritten=N.ritten.filter(r=>!elders.has(r.dn)||elders.get(r.dn)===d);
+      const oud=dagen.get(d),s=voegSamen(oud,N,verdwenen(d));if(vast(s.ritten)===vast(oud?.ritten||[]))continue;n++;
+      await schrijf('dagen/'+d,s.ritten.length?s:null);s.ritten.length?dagen.set(d,s):dagen.delete(d)}
+    sync={tot,vol:vol?tot:sync.vol,om:new Date().toISOString()};laatst=Date.now();await schrijf('instellingen/sync',sync);
+    if(!document.querySelector('dialog[open]'))teken();if(alles)meld(n?`Opgehaald. Aangevulde of gewijzigde dagen: ${n}.`:'Geen nieuwe of gewijzigde ritten gevonden.');
+  }catch(e){const f=FOUT[e?.code]||['Ophalen lukte niet','Je bestaande gegevens blijven staan. Probeer het straks opnieuw.'+(e?.message?' Melding: '+e.message:'')];
+    $('kT').textContent=f[0];$('kP').textContent=f[1];$('koppel').hidden=false;volUit()}
+  finally{bezig=false;$('btnSync').disabled=$('syncOud').disabled=false;stand()}}
+// Op het web komen de ritten van de tablet; Vernieuwen zet beide gelijk.
+function synGewijzigd(){const S=window.synchroon,n=!S.aan();if(klaar){$('koppel').hidden=!n;$('kT').textContent='Koppel met je tablet';$('kP').textContent='Deze webversie toont je gegevens zodra ze gekoppeld is.';$('kNu').textContent='Koppelen'}stand()}
+async function synHaal(){const S=window.synchroon;await S.klaar();if(!S.aan())return synGewijzigd();await S.nu()}
+/* synchroniseren */
+{const S=window.synchroon,g=$;let hoe='koppel',linkT='';
+const wn=t=>new Date(t).toLocaleString('nl-BE',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+const fo=t=>{g('syE').textContent=t||'';g('syE').hidden=!t};
+function teksten(){const aan=S?.aan();g('syF').hidden=!S||(aan&&hoe!=='link');g('syA').hidden=!aan;g('syH').hidden=hoe!=='koppel';g('sySt').hidden=hoe!=='link';g('syOk').textContent=hoe==='link'?'Link maken':'Koppelen';
+  g('syU').textContent=!S?'Installeer de nieuwste APK om te synchroniseren.':hoe==='link'&&aan?'Geef je synchronisatiewachtwoord in. Je krijgt dan een link voor je andere toestel. Daar geef je hetzelfde wachtwoord in.':hoe==='vanlink'&&!aan?'Geef je synchronisatiewachtwoord in om dit toestel te koppelen.':aan?'Wijzigingen gaan versleuteld naar je privémap '+S.map()+' en komen vanzelf op je andere toestel.':'Houd de tablet en de webversie gelijk via een eigen privémap op GitHub. Alles wordt versleuteld met een wachtwoord dat enkel jij kent. Bewaar het goed: niemand kan het voor je terughalen.';
+  if(aan)g('syS').textContent=S.stand.fout||(S.stand.bezig&&!S.stand.om?'Bezig met synchroniseren…':S.stand.om?'Alles gelijk op '+wn(S.stand.om)+'.':'');g('syS').style.color=S?.stand.fout?'var(--red)':'';window.synGewijzigd?.()}
+if(S){S.vrij=()=>klaar&&!bezig&&!demo&&!document.querySelector('dialog[open]')&&!vuil&&!ogVuil&&!tVuil&&!K?.vuil.size&&!K?.weg.size&&!(typeof sl!=='undefined'&&sl)&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)&&document.activeElement.closest('#gev'));
+  addEventListener('synchroon',teksten);S.klaar().then(teksten);
+  const m=location.hash.match(/^#koppel=([\w-]+)$/);if(m){linkT=m[1];hoe='vanlink';history.replaceState(null,'',location.pathname);S.klaar().then(()=>{if(S.aan()){hoe='koppel';linkT='';meld('Dit toestel is al gekoppeld.');teksten()}})}
+  g('syF').onsubmit=async e=>{e.preventDefault();if(g('syOk').disabled)return;const ww=g('syW').value;fo('');if(!ww)return fo('Vul je wachtwoord in.');g('syOk').disabled=true;g('syOk').textContent='Even geduld…';
+    try{if(hoe==='link'){g('syLT').value=await S.link('https://faysalett.github.io/mijn-opdrachten/',ww);g('syLL').hidden=false;hoe='koppel';g('syW').value='';let ok=false;g('syLT').focus();g('syLT').select();try{ok=document.execCommand('copy')}catch{}meld(ok?'Link gekopieerd. Open hem op je andere toestel.':'Kopieer de link hieronder.')}
+      else{const u=hoe==='vanlink'?await S.vanLink(linkT,ww):await S.koppel(g('syM').value,g('syT').value,ww,g('syW2L').hidden?undefined:g('syW2').value);
+        if(u==='nieuw'){g('syW2L').hidden=false;g('syW2').focus();fo('De map is nog leeg. Herhaal je wachtwoord om te starten.')}
+        else{g('syW').value=g('syW2').value=g('syT').value='';g('syW2L').hidden=true;hoe='koppel';linkT='';document.activeElement?.blur();meld('Gekoppeld. De gegevens worden nu gelijk gezet.');teksten();S.nu()}}}
+    catch(x){fo(x?.code?x.message:'Dat lukte niet: '+(x?.message||'onbekende fout'))}finally{g('syOk').disabled=false;teksten()}};
+  g('sySt').onclick=()=>{hoe='koppel';g('syW').value='';fo('');teksten()};
+  g('syNu').onclick=async()=>{document.activeElement?.blur();const ok=await S.nu();meld(ok?'Alles is gelijk.':S.stand.fout||'Rond eerst af waar je mee bezig bent.')};
+  g('syL').onclick=()=>{hoe='link';g('syLL').hidden=true;fo('');teksten();g('syW').focus()};
+  g('syO').onclick=async()=>{const b=g('syO');if(b.textContent==='Ontkoppelen'){b.textContent='Zeker ontkoppelen?';setTimeout(()=>b.textContent='Ontkoppelen',5000);return}b.textContent='Ontkoppelen';g('syLL').hidden=true;g('syLT').value='';await S.ontkoppel();if(S.web){await S.wis();location.reload()}else meld('Ontkoppeld. Je gegevens op de tablet blijven staan.')}}
+g('syBlok').addEventListener('input',e=>e.stopPropagation());teksten()}
+$('kNu').onclick=()=>{ga('inst');$('syBlok').scrollIntoView({block:'start'});$('syH').hidden?$('syW').focus():$('syT').focus()};
+$('btnSync').onclick=async()=>{if(demo)return meld('Stop eerst het voorbeeld.');const S=window.synchroon;if(!S.aan())return $('kNu').onclick();$('btnSync').disabled=true;const ok=await S.nu();$('btnSync').disabled=false;meld(ok?'Alles is gelijk met je tablet.':S.stand.fout||'Rond eerst af waar je mee bezig bent.')};
+$('syncOud').onclick=()=>demo?meld('Stop eerst het voorbeeld.'):haal(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&klaar&&sync&&Date.now()-laatst>6e5)haal()});
+
+/* gevoelige info: AES-GCM met een sleutel uit de code; de code zelf wordt nergens bewaard */
+const PAD='instellingen/kluis',B=b=>{let t='';for(const x of new Uint8Array(b))t+=String.fromCharCode(x);return btoa(t)},U=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),toeval=n=>crypto.getRandomValues(new Uint8Array(n));
+let gStand='',gBezig=false,gTijd=0,gTimer; // K: {sleutel,zout,iter,items,vuil,weg}
+const sleutelVan=async(code,zout,iter)=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:zout,iterations:iter},await crypto.subtle.importKey('raw',new TextEncoder().encode(code.normalize('NFKC')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const opSlot=async(k,items)=>{const iv=toeval(12);return{v:1,iter:k.iter,zout:B(k.zout),iv:B(iv),data:B(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.sleutel,new TextEncoder().encode(JSON.stringify(items))))}};
+const vanSlot=async(sleutel,d)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:U(d.iv)},sleutel,U(d.data))));
+const haalSlot=async()=>{await rij;const x=await db.doc(PAD).get();if(x.metadata.fromCache&&!x.exists)throw new Error('geen verbinding');return x.exists?x.data():null};
+const gFout=t=>{$('gF').textContent=t;$('gF').hidden=!t};
+function gVorm(k){gStand=k;const T={maak:['Kies een code','Minstens 6 tekens. Een langere code met letters en cijfers is veiliger. Vergeet je de code, dan is de info niet meer te openen, door niemand.','Nieuwe code','Code instellen'],open:['Op slot','Geef je code in om je opdrachtgevers, tarieven en gevoelige info te openen.','Code','Openen'],wijzig:['Code wijzigen','Kies een nieuwe code van minstens 6 tekens.','Nieuwe code','Code wijzigen'],
+    wis:['Code vergeten?','Zonder code kan niemand deze info nog openen. Je kunt alleen de gevoelige info wissen en een nieuwe code kiezen. Je opdrachtgevers en tarieven blijven bestaan. Typ WISSEN om te bevestigen.','Typ WISSEN','Info wissen']}[k];
+  $('gT').textContent=T[0];$('gU').textContent=T[1];$('gL1').textContent=T[2];$('gOk').textContent=T[3];$('gc1').type=k==='wis'?'text':'password';$('gc1').value=$('gc2').value='';$('gW2').hidden=k==='open'||k==='wis';$('gWis').hidden=k!=='open';$('gStop').hidden=k!=='wijzig'&&k!=='wis';gFout('');$('gCode').hidden=false;$('gOpen').hidden=true}
+function gToon(){$('gCode').hidden=true;$('gOpen').hidden=false;$('gS').textContent='';ogVul();$('gLijst').innerHTML=K.items.map(gKaart).join('')||'<p>Nog niets bewaard.</p>'}
+const gKaart=o=>`<div class="og" data-id="${esc(o.id)}"><label>Titel<input id="gt-${esc(o.id)}" data-v="titel" autocomplete="off" value="${esc(o.titel)}"></label><label>Info<textarea id="gi-${esc(o.id)}" data-v="tekst" rows="3" autocomplete="off" spellcheck="false">${esc(o.tekst)}</textarea></label><div class="row"><button data-weg>Verwijderen</button></div></div>`;
+let gRij=Promise.resolve();
+function gBewaar(){const k=K;if(!k||(!k.vuil.size&&!k.weg.size))return gRij;clearTimeout(gTimer);
+  gRij=gRij.then(async()=>{const vuil=new Map([...k.vuil].map(([i,o])=>[i,{...o}])),weg=new Set(k.weg);if(!vuil.size&&!weg.size)return;$('gS').textContent='Bewaren…';
+    try{const d=await haalSlot();let L=[];if(d){try{L=await vanSlot(k.sleutel,d)}catch{throw new Error('de code is op een ander toestel gewijzigd')}} // eerst samenvoegen met wat een ander toestel bewaarde
+      L=L.filter(o=>!weg.has(o.id));for(const[i,o]of vuil){const n=L.findIndex(x=>x.id===i);n<0?L.push(o):L[n]=o}
+      await schrijf(PAD,await opSlot(k,L));for(const[i,o]of vuil)if(vast(k.vuil.get(i))===vast(o))k.vuil.delete(i);weg.forEach(i=>k.weg.delete(i));if(K===k)$('gS').textContent='Bewaard.'}
+    catch(e){const t='Niet bewaard: '+(e?.message||'onbekende fout')+'.';$('gS').textContent=t;throw new Error(t)}});
+  const p=gRij;gRij=p.catch(()=>{});return p}
+async function gSlot(){if(!K||gBezig)return;gBezig=true;try{if(ogVuil)await ogBewaar();if(tVuil)await tBewaar();await gBewaar()}catch{gBezig=false;meld('Nog niet vergrendeld, want je laatste wijziging is niet bewaard.',true);return}K=null;gBezig=false;$('gLijst').innerHTML='';ogVul();gVorm('open')}
+async function gStart(){if(demo)return meld('Stop eerst het voorbeeld.');if(!mag())return;if(!window.crypto?.subtle)return meld('Versleutelen kan niet in deze browser.');
+  $('gKnop').disabled=true;try{const d=await haalSlot();$('gev').hidden=false;$('gKnop').setAttribute('aria-expanded','true');if(K)gToon();else gVorm(d?'open':'maak');$('gev').scrollIntoView({block:'start'})}catch(e){meld('Openen lukte niet. Controleer je verbinding en probeer opnieuw.')}$('gKnop').disabled=false}
+const gWeg=async()=>{await gSlot();if(K)return;$('gev').hidden=true;$('gc1').value=$('gc2').value='';$('gKnop').setAttribute('aria-expanded','false')};
+$('gKnop').onclick=()=>$('gev').hidden?gStart():gWeg();
+$('gCode').onsubmit=async e=>{e.preventDefault();if(gBezig||!mag())return;const c=$('gc1').value,k=gStand;gFout('');
+  if(k==='wis'){if(c.trim().toUpperCase()!=='WISSEN')return gFout('Typ het woord WISSEN.');try{await schrijf(PAD,null);gVorm('maak')}catch{gFout('Wissen lukte niet. Probeer opnieuw.')}return}
+  if(k!=='open'){if(c.length<6)return gFout('Gebruik minstens 6 tekens.');if(c!==$('gc2').value)return gFout('De twee codes zijn niet gelijk.')}
+  gBezig=true;$('gOk').disabled=true;
+  try{const d=await haalSlot();
+    if(k==='open'){if(!d){gVorm('maak');return}const zout=U(d.zout),sleutel=await sleutelVan(c,zout,d.iter);let items;try{items=await vanSlot(sleutel,d)}catch{$('gc1').value='';gFout('Deze code klopt niet.');return}K={sleutel,zout,iter:d.iter,items,vuil:new Map(),weg:new Set()}}
+    else{if(k==='maak'&&d){gVorm('open');gFout('Er is al een code ingesteld op een ander toestel.');return}
+      let items=[];if(k==='wijzig'){try{items=d?await vanSlot(K.sleutel,d):K.items}catch{gFout('De code is intussen op een ander toestel gewijzigd.');return}}
+      const zout=toeval(16),iter=600000,n={sleutel:await sleutelVan(c,zout,iter),zout,iter,items,vuil:new Map(),weg:new Set()};await schrijf(PAD,await opSlot(n,items));K=n;meld(k==='maak'?'Code ingesteld.':'Code gewijzigd.')}
+    $('gc1').value=$('gc2').value='';gTijd=Date.now();gToon()
+  }catch(e){gFout('Dat lukte niet. Controleer je verbinding en probeer opnieuw.')}finally{gBezig=false;$('gOk').disabled=false}};
+$('gWis').onclick=()=>gVorm('wis');$('gStop').onclick=()=>K?gToon():gVorm('open');$('gDicht').onclick=gWeg;
+$('gNieuw').onclick=async()=>{try{await gBewaar();gVorm('wijzig')}catch{}};
+$('gPlus').onclick=()=>{const o={id:'g'+B(toeval(9)).replace(/\W/g,'x'),titel:'',tekst:''};K.items.push(o);if(K.items.length===1)$('gLijst').innerHTML='';$('gLijst').insertAdjacentHTML('beforeend',gKaart(o));$('gLijst').lastElementChild.querySelector('input').focus()};
+$('gLijst').oninput=e=>{const o=K?.items.find(o=>o.id===e.target.closest('.og')?.dataset.id);if(!o)return;o[e.target.dataset.v]=e.target.value;K.vuil.set(o.id,o);$('gS').textContent='';clearTimeout(gTimer);gTimer=setTimeout(()=>gBewaar().catch(()=>{}),900)};
+$('gLijst').onclick=e=>{const b=e.target.closest('[data-weg]');if(!b||!K)return;if(b.textContent!=='Zeker verwijderen?'){b.textContent='Zeker verwijderen?';return}const c=b.closest('.og'),id=c.dataset.id;K.items=K.items.filter(o=>o.id!==id);K.vuil.delete(id);K.weg.add(id);c.remove();if(!K.items.length)$('gLijst').innerHTML='<p>Nog niets bewaard.</p>';gBewaar().catch(()=>{})};
+$('gev').addEventListener('input',e=>e.stopPropagation());
+for(const x of['input','click','keydown'])$('gev').addEventListener(x,()=>gTijd=Date.now(),true);
+const gOud=()=>{if(K&&Date.now()-gTijd>3e5)gWeg()};setInterval(gOud,15000);
+document.addEventListener('visibilitychange',()=>document.hidden?gBewaar().catch(()=>{}):gOud());
+
+/* navigatie */
+const ga=v=>{if(v!=='inst'&&!$('gev').hidden)gWeg();tab=v;if(v==='rapport'&&!$('rM').value){$('rM').value=`${per.y}-${p2(per.m)}`;$('rP').value=String(per.h)}if(v==='inst')instVul();teken();scrollTo(0,0)};
+document.querySelector('nav').onclick=e=>e.target.dataset.v&&ga(e.target.dataset.v);
+const zet=k=>{aanvul=false;soort=k;toon=60;try{localStorage.soort=k}catch{}teken()};$('soort').onclick=e=>e.target.dataset.k&&zet(e.target.dataset.k);
+const stap=n=>{toon=60;aanvul=false;if(soort==='w'){const a=maandag();naar(dIso(new Date(a.getFullYear(),a.getMonth(),a.getDate()+7*n)))}else{const t=per.y*12+per.m-1+(soort==='j'?12*n:n),y=Math.floor(t/12),m=t%12+1,v=new Date();naar(y===v.getFullYear()&&m===v.getMonth()+1?dIso(v):iso(y,m,1))}teken()};
+$('prev').onclick=()=>stap(-1);$('next').onclick=()=>stap(1);
+$('bars').onclick=e=>{const g=e.target.closest('[data-mnd]');if(g){const[y,m]=g.dataset.mnd.split('-').map(Number);naar(iso(y,m,1));return zet('m')}const b=e.target.closest('[data-ga]');b&&$('d-'+b.dataset.ga)?.scrollIntoView({block:'start'})};
+$('zoek').oninput=()=>{aanvul=false;lijst()};$('fOg').onchange=()=>ogNeem($('fOg').value);
+function ogNeem(v){ogKeus=v;aanvul=false;toon=60;if(v!=='?')$('rOg').value=v;teken()}
+function ogDicht(){if(ogSlot)return;ogSlot=true;aanvul=false;if($('dOg').open)$('dOg').close();teken()}
+const ogLijst=()=>$('oLijst').innerHTML=[...inst.opdrachtgevers.map(o=>[o.naam,o.naam]),['','Alle opdrachtgevers'],['?','Nog toe te wijzen']].map(([v,t])=>`<button type="button" data-kies="${esc(v)}" aria-pressed="${(ogKeus||'')===v}">${esc(t)}</button>`).join('');
+function ogToon(){$('oCode').hidden=!ogSlot;$('oKies').hidden=ogSlot;$('oIn').value='';$('oF').hidden=true;if(!ogSlot)ogLijst()}
+// Vergrendeld: 4 keer tikken, telkens binnen 1 seconde. Ontgrendeld is het slotje zichtbaar en volstaat 1 tik.
+let tikN=0,tikT=0;
+$('ogKn').onclick=async()=>{if(ogSlot){const t=performance.now();tikN=t-tikT<1000?tikN+1:1;tikT=t;if(tikN<4)return;tikN=0}if(demo)return meld('Stop eerst het voorbeeld.');if(!mag())return;if(!ogSlot){ogToon();$('dOg').showModal();return}
+  if(!window.crypto?.subtle)return meld('Dit kan niet in deze browser.');let d;try{d=await haalSlot()}catch{return meld('Geen verbinding. Probeer opnieuw.')}
+  if(!d)return meld('Kies eerst een code bij Instellingen, onderaan bij Geavanceerde instellingen.');ogToon();$('dOg').showModal();$('oIn').focus()};
+$('oCode').onsubmit=async e=>{e.preventDefault();const c=$('oIn').value;if(!c||$('oOk').disabled)return;$('oOk').disabled=true;$('oF').hidden=true;const fout=t=>{$('oF').textContent=t;$('oF').hidden=false;$('oIn').value=''};
+  try{const d=await haalSlot();if(!d)return fout('Er is nog geen code ingesteld.');const k=await sleutelVan(c,U(d.zout),d.iter);try{await vanSlot(k,d)}catch{return fout('Deze code klopt niet.')}if(!$('dOg').open)return;ogSlot=false;ogTijd=Date.now();teken();ogToon()}catch{fout('Dat lukte niet. Controleer je verbinding.')}finally{$('oOk').disabled=false}};
+$('oLijst').onclick=e=>{const b=e.target.closest('[data-kies]');if(!b)return;ogNeem(b.dataset.kies);ogLijst()};$('oSlot').onclick=ogDicht;
+for(const x of['pointerdown','keydown'])document.addEventListener(x,()=>ogTijd=Date.now(),true);
+const ogOud=()=>{if(!ogSlot&&Date.now()-ogTijd>3e5)ogDicht()};setInterval(ogOud,15000);document.addEventListener('visibilitychange',()=>document.hidden||ogOud());
+$('aanv').onclick=()=>{aanvul=!aanvul;$('zoek').value='';lijst();$('aanv').scrollIntoView({block:'start'})};
+$('lijst').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;if('in'in s)openFile();else if('meer'in s){toon+=60;teken()}else if('demo'in s)startDemo();else if('laatst'in s){{const l=kies('','',$('fOg').value,'').at(-1);l?naar(l.datum):meld('Geen opdrachten gevonden.')}teken()}
+  else if('nieuw'in s){const t=new Date(),k=iso(t.getFullYear(),t.getMonth()+1,t.getDate()),[a,z]=soort==='a'?[k,k]:zicht();openRit(k>=a&&k<=z?k:a)}else if(s.wijs){if(!mag())return;const o=dagen.get(s.wijs);try{await dagWeg({datum:s.wijs,ritten:o.ritten.map(r=>r.og?r:{...r,og:s.og})})}catch{}}else if(s.r)openRit(s.d,s.r)};
+
+/* voorbeeld */
+function startDemo(){ogDicht();ogKeus=null;if(K)return meld('Vergrendel eerst je gevoelige info.');echt={dagen,inst,per};demo=true;inst={opdrachtgevers:[{naam:'Zonnewerk',woorden:''},{naam:'Laadpunt Plus',woorden:''}],magazijn:'magazijn',vasteKm:16};dagen=new Map();
+  const y=per.y,m=per.m,W=[['8500 Kortrijk','Installatie Huawei 5kW + Batt. 10kwh','Zonnewerk',24.2,28,190],['8800 Roeselare','Installatie laadpaal Smappee, +45min: kabelgoot','Laadpunt Plus',31.4,35,150],['9700 Oudenaarde','Nazicht omvormer','Zonnewerk',36.8,40,75],['8790 Waregem','Bespreking werf','Zonnewerk',18.3,22,50]];
+  for(let d=1,i=0;d<=eind(y,m);d++){const w=new Date(y,m-1,d).getDay();if(w%6===0)continue;const k=iso(y,m,d),a=W[i%4],b=W[(i+2)%4];i++;const R=(id,van,naar,doel,og,km,reis,stop)=>({id,start:id,van,naar,doel,og,klant:'',nota:'',km,reis,stop});
+    dagen.set(k,{datum:k,ritten:[R('07:05','Thuis','Magazijn','Magazijn','',15.6,18,25),R('07:48','Magazijn',a[0],a[1],a[2],a[3],a[4],a[5]),R('12:10',a[0],b[0],b[1],b[2],b[3],b[4],b[5]),R('16:20',b[0],'Thuis','','',29.5,33,null)]})}teken()}
+$('demoUit').onclick=()=>{ogKeus=null;demo=false;({dagen,inst,per}=echt);vuil=false;tab='lijst';teken()};
+
+/* volledig scherm: kan enkel na een tik; wie er zelf uitgaat, blijft eruit tot de volgende keer openen */
+const volKan=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);let volWil=true,volZelf=false;try{volWil=localStorage.vol!=='uit'}catch{}
+let volNu=volWil;const volIn=()=>document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{volNu=false});
+// Bevestigingen van Claude, zoals bij het bewaren van een PDF, zijn in volledig scherm niet zichtbaar.
+$('volBlok').hidden=$('btnVol').hidden=!volKan;$('volAan').checked=volWil;
+$('volAan').onchange=()=>{volWil=volNu=$('volAan').checked;try{localStorage.vol=volWil?'aan':'uit'}catch{}if(!volWil)volUit();else if(volKan&&!document.fullscreenElement)volIn()};$('volBlok').addEventListener('input',e=>e.stopPropagation());
+$('btnVol').onclick=()=>{if(document.fullscreenElement){volNu=false;volUit()}else{volNu=true;volIn()}};
+document.addEventListener('click',e=>{if(volKan&&volNu&&e.isTrusted&&!document.fullscreenElement&&!e.target.closest('#btnVol,#volBlok,#koppel,#btnSync,#pdf,#btnIn,[data-in],a'))volIn()});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!volZelf)volNu=false;volZelf=false});
+
+/* start */
+new ResizeObserver(ovzPas).observe($('kop'));document.fonts?.ready.then(ovzPas);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,per,z:$('zoek').value,r:['rOg','rM','rP','rVan','rTot','rQ','rS'].map(i=>$(i).value),e:$('dRit').open?{...edit,v:['eDatum',...Object.keys(EV)].map(i=>$(i).value)}:null}));
+let her=hot?.data||null;
+function herstel(){const s=her;her=null;if(!s?.per)return;per=s.per;tab=s.tab;$('zoek').value=s.z||'';teken();['rOg','rM','rP','rVan','rTot','rQ','rS'].forEach((i,n)=>{if(s.r[n]!=null)$(i).value=s.r[n]});if(tab==='inst')instVul();teken();if(s.e){openRit(s.e.d,s.e.id);if($('dRit').open)['eDatum',...Object.keys(EV)].forEach((i,n)=>$(i).value=s.e.v[n])}}
+hot?.ready?.(d=>{her=d;if(klaar)herstel()});
+teken();
+(async()=>{
+  const t=setTimeout(()=>{if(!klaar)meld('Je gegevens zijn nog niet bereikbaar. Ik blijf proberen.',true)},10000);
+  db=await window.claude?.use?.('db')||null;if(!db){clearTimeout(t);teken();meld('Deze browser laat geen opslag toe. Open de pagina in een gewoon venster, niet in een privévenster.',true);return}
+  teken();let a=false,b=false,c=false;const ok=()=>{if(a&&b&&c&&!klaar){klaar=true;clearTimeout(t);meld('');teken();stand();if(her)herstel();haal()}};
+  const fout=e=>{clearTimeout(t);meld('De verbinding met je gegevens is weg. Open de app opnieuw.',true);klaar=false};
+  db.doc('instellingen/app').onSnapshot(s=>{if(s.exists){const n={...inst,...s.data()};if(demo)echt.inst=n;else{inst=n;if(tab==='inst')instVul();teken()}}if(!s.metadata.fromCache){a=true;ok()}},fout);
+  db.doc('instellingen/sync').onSnapshot(s=>{if(s.exists)sync=s.data();stand();if(!s.metadata.fromCache){c=true;ok()}},fout);
+  db.collection('dagen').orderBy('datum','desc').limit(1000).onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,d.data()]));if(demo)echt.dagen=m;else{dagen=m;teken()}if(!s.metadata.fromCache){b=true;ok()}},fout);
+})();
+}
+</script>
+</body>
+</html>
